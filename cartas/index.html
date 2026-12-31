@@ -11,7 +11,7 @@ article{border-bottom:1px solid #233853;padding:13px 0}article div{flex:1}articl
 progress{width:100%;accent-color:#4be2bd;height:10px}#status{color:#ffde91}a{text-decoration:none}#count{font-weight:bold}
 </style>
 <header><a href="../">‹ Ecos do Tempo</a><h1>Álbum de Aion</h1><small>COLEÇÃO PESSOAL</small></header>
-<label class=upload style="display:block;text-align:center">＋ Importar cartas de um ZIP<input id=pack type=file accept=".zip,application/zip"></label><p>Use JPG, PNG ou WebP com o código da carta no nome. As fotos ficam neste navegador. As imagens importadas substituem as anteriores do mesmo código.</p>
+<label class=upload style="display:block;text-align:center">＋ Importar cartas de um ZIP<input id=pack type=file accept=".zip,application/zip"></label><p>As 105 cartas já estão disponíveis. Para trocar as imagens só neste dispositivo, use JPG, PNG ou WebP com o código da carta no nome. As fotos ficam neste navegador. As imagens importadas substituem as anteriores do mesmo código.</p>
 <p>Toque em “Adicionar” para fotografar sua carta ou escolher uma imagem. Uma foto serve para todas as cópias. Os arquivos ficam neste navegador.</p>
 <nav><select id=group aria-label="Lista"><option>Treino</option><option>Todas</option><option>Mitsurugi</option><option>X-Saber</option><option>Sky Striker</option></select><select id=filter aria-label="Estado"><option>Tudo</option><option>Pendentes</option><option>Com foto</option></select></nav>
 <input type=search id=query placeholder="Buscar pelo nome da carta" aria-label="Buscar carta">
@@ -19,7 +19,7 @@ progress{width:100%;accent-color:#4be2bd;height:10px}#status{color:#ffde91}a{tex
 <div class=tools><button id=download disabled>Baixar ZIP</button><button id=txt>Baixar lista</button></div>
 <small>Os downloads incluem o grupo escolhido inteiro, mesmo com filtros de busca.</small>
 <p role=status id=status></p><main></main>
-<script src="../arena.js"></script><script src="listas.js"></script><script src="zip.js"></script>
+<script src="../ydk/ids.js"></script><script src="../arena.js?v=3"></script><script src="listas.js"></script><script src="zip.js"></script>
 <script>
 const $=s=>document.querySelector(s),group=$('#group'),filter=$('#filter'),query=$('#query'),out=$('#status'),down=$('#download')
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
@@ -73,4 +73,4 @@ down.onclick=async()=>{
 group.onchange=()=>{query.value='';filter.selectedIndex=0;out.textContent='';render()}
 filter.onchange=query.oninput=render
 loaded.then(()=>{if(art.size)group.value="Todas";render()})
-</script><script src="fflate.js"></script><script src="../ydk/ids.js"></script><script src="importar.js"></script></html>
+</script><script src="fflate.js"></script><script src="importar.js"></script></html>

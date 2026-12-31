@@ -12,7 +12,7 @@ body{background:#080f1f;color:#f5faff;max-width:770px;margin:auto;padding:16px;f
 <label>Selecionar imagens em lote<input id=photos type=file multiple accept="image/jpeg,image/png,image/webp"></label>
 <div id=progress></div><button disabled id=exportar>Baixar ZIP de imagens</button>
 <p id=msg role=status></p><main></main>
-<script src="../arena.js"></script><script src="../cartas/zip.js"></script><script src="ids.js"></script>
+<script src="ids.js"></script><script src="../arena.js?v=3"></script><script src="../cartas/zip.js"></script>
 <script>
 const $=s=>document.querySelector(s),statusLine=$('#msg'),download=$('#exportar')
 const names=['Mitsurugi','X-Saber','Sky-Striker']

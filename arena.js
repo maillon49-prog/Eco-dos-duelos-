@@ -1,5 +1,5 @@
 // Treinos fechados. Sem respostas do adversário ou efeitos opcionais.
-const art=new Map()
+const art=new Map(Object.entries(labels).map(([id,name])=>[name,new URL('pics/'+id+'.jpg',document.currentScript.src).href]))
 const database=new Promise(resolve=>{
  try{
   const request=indexedDB.open('aion-images',1)

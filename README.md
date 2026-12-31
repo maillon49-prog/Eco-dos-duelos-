@@ -1,19 +1,18 @@
 # Ecos do Tempo
 
-Protótipo de RPG em português para navegador. Inclui prólogo, mapa de Aion, personagens e dois desafios programados de duelo. A arena beta usa OCGCore em um modo de combate reduzido.
+RPG em português com prólogo, mapa de Aion e duelos individuais contra o computador. [Jogar no navegador](https://maillon49-prog.github.io/Eco-dos-duelos-/).
+
+## Arena
+
+Em `duelo/`, você usa Mitsurugi contra Kael (X-Saber). Em `duelo/?rival=selene`, Selene usa Sky Striker. Cada partida começa com 8.000 LP, cinco cartas e embaralhamento novo. Você começa. OCGCore processa as regras, os scripts e as respostas. O adversário usa uma estratégia simples em JavaScript. Os dois desafios guiados do menu continuam separados do motor.
+
+Toque nas cartas para ler e filtrar ações, na imagem grande para ampliar e no menu de turno para consultar o histórico. Deslize a faixa de ações se houver mais opções. Use Passar para recusar uma resposta opcional. Em seleções múltiplas marque as cartas e confirme. A partida não é salva ao sair.
+
+As 105 imagens enviadas para este projeto ficam em `pics/`. As substituições opcionais do álbum e o progresso da história ficam no navegador. Os textos de algumas cartas e opções aparecem em inglês. Esta integração não implementa todas as mensagens possíveis de outras cartas do jogo.
 
 ## Executar localmente
 
-Na raiz do repositório, execute `python3 -m http.server 8000 --bind 127.0.0.1` e abra http://127.0.0.1:8000/.
-
-- `/cartas/` organiza fotos locais das cartas.
-- `/ydk/` importa e exporta listas e empacota fotos fornecidas pelo usuário.
-
-O progresso e as fotos ficam no navegador. As ilustrações das cartas não acompanham o projeto.
-
-## Arena beta
-
-`duelo/` executa OCGCore no navegador via WebAssembly. Este modo reduzido usa 4000 LP, treze cartas de cada lado e adversário automático. Os monstros funcionam como monstros normais, com atributos e tipos simplificados. A magia Raigeki usa uma implementação local em Lua. Esta versão não simula os três decks completos. No álbum, arquivos ZIP de fotos permitem importar os códigos dos três decks. As fotos e os dados do jogador não são enviados ao repositório.
+Execute `python3 -m http.server 8000 --bind 127.0.0.1` na raiz e abra http://127.0.0.1:8000/. O teste em `tests/arena.py` usa Python com Playwright e Chromium.
 
 ### Componentes e fontes
 
@@ -21,6 +20,6 @@ O progresso e as fotos ficam no navegador. As ilustrações das cartas não acom
 - [ocgcore-wasm 0.1.7](https://github.com/n1xx1/ocgcore-wasm), wrapper MIT, veja `duelo/vendor/LICENSE.md`. O pacote npm contém a compilação síncrona usada na arena. Para obter as fontes do motor, use o submódulo cpp/ygo da versão correspondente do wrapper.
 - [fflate 0.8.4](https://github.com/101arrowz/fflate), MIT, veja `cartas/fflate-LICENSE.txt`.
 
-### GitHub Pages
+- [Project Ignis CardScripts](https://github.com/ProjectIgnis/CardScripts), scripts Lua incluídos em `duelo/rules.json` (AGPL, veja `duelo/COPYING`), com [BabelCDB](https://github.com/ProjectIgnis/BabelCDB) para os dados das cartas e textos em português quando disponíveis via YGOPRODeck. O pacote inclui os três YDK de `ydk/`, dados de duas fichas e códigos de referência das artes alternativas.
 
-A raiz é estática. No repositório do jogo, abra Settings → Pages → Deploy from a branch → main → / (root) → Save. Para GitHub Free, o repositório precisa ser público. O histórico, as imagens dos personagens e as listas incluídas no repositório também ficam visíveis. Não inclua fotos privadas nos commits.
+O site estático é publicado pela raiz de `gh-pages`. Para trocar scripts ou dados, atualize também o pacote local de regras. Eles não são atualizados automaticamente.

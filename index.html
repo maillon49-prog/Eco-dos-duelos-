@@ -13,7 +13,7 @@ button:active{transform:translateY(2px)}h2{font-size:max(20px,3cqw);margin:1cqw 
 article{position:absolute;bottom:5%;left:5%;width:90%;background:linear-gradient(115deg,#061231fa,#102655ee);border:2px solid #80dfff;box-shadow:0 0 0 4px #06112caa;padding:1.7cqw 3cqw;font-size:max(16px,2cqw);line-height:1.35}
 b{display:block;color:#ffd474;font-style:italic}p{margin:.45em 0}article button{margin:.3em .3em 0 0;font-size:max(14px,1.6cqw)}.pin{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}.pin:active{transform:translate(-50%,-47%)}.pin:before{content:'◆ ';color:#5aefff}#scene.map:after{background:linear-gradient(#02132bc9,transparent 30%,transparent 70%,#010924c9)}
 @media(max-aspect-ratio:1/1){main{height:100dvh}#scene{background-position:50% center}#scene.bg{background-position:85% center}#scene:after{background:linear-gradient(transparent 25%,#03091cf2 83%)}section{width:88%;top:auto;bottom:9%;transform:none}h1{font-size:21cqw;margin-bottom:7cqw}h1 span{font-size:11cqw}section button,input{margin:2cqw 0;width:90%;min-height:45px}article{padding:5cqw}header{letter-spacing:.05em}.pin{font-size:13px}}
-</style><link rel=stylesheet href=arena.css><script defer src=world.js></script><script defer src=arena.js></script><main><div id=scene></div><div id=ui></div></main>
+</style><link rel=stylesheet href=arena.css><script defer src="world.js?v=3"></script><script src="ydk/ids.js"></script><script defer src="arena.js?v=3"></script><main><div id=scene></div><div id=ui></div></main>
 <script>
 const ui=document.querySelector('#ui'),bg=document.querySelector('#scene'),key='aion1'
 let s,save
@@ -25,7 +25,7 @@ const file=pic==='map'||id===1?'city':pic==='room'||id===0?'bedroom':pic
 bg.style.backgroundImage='url('+file+'.webp)'
 bg.className=file
 ui.innerHTML=(id<0?'':'<img class="actor" alt="" src="portrait'+id+'.webp">')+html}
-function home(){view('bg','<section><small>✦ &nbsp; Crônicas de Aion</small><h1>Ecos<span>do Tempo</span></h1>'+(save?btn('▶ &nbsp; Continuar','resume()','gold'):'')+btn('◆ &nbsp; Novo jogo','start()',save?'':'gold')+btn('⚔ &nbsp; Treino com Kael','train()')+btn('◇ &nbsp; Mapa de Aion','city(false)')+btn('▤ &nbsp; Duelistas','roster(0)')+'</section><footer><a href="duelo/" style="color:#ffda84;background:#112449;padding:6px">⚔ Arena beta</a> <a style="pointer-events:auto;color:white;padding:6px;background:#112449" href="cartas/">Cartas ZIP ↗</a></footer>')}
+function home(){view('bg','<section><small>✦ &nbsp; Crônicas de Aion</small><h1>Ecos<span>do Tempo</span></h1>'+(save?btn('▶ &nbsp; Continuar','resume()','gold'):'')+btn('◆ &nbsp; Novo jogo','start()',save?'':'gold')+btn('⚔ &nbsp; Duelar com Kael','duel(0)')+btn('◇ &nbsp; Mapa de Aion','city(false)')+btn('▤ &nbsp; Duelistas','roster(0)')+'</section><footer><a href="duelo/?rival=selene" style="color:#ffda84;background:#112449;padding:6px">⚔ Selene</a> <a href="#" onclick="train();return false" style="color:white;background:#112449;padding:6px">Desafios guiados</a> <a style="pointer-events:auto;color:white;padding:6px;background:#112449" href="cartas/">Álbum ↗</a></footer>')}
 function start(){view('bg','<section><small>Registro de duelista</small><h2>Qual é seu nome?</h2><form><input required maxlength=16 placeholder="Seu nome" autocomplete=off aria-label="Nome"><button class=gold>'+(save?'Substituir progresso':'Começar')+'</button></form>'+btn('Voltar','home()')+'</section>');ui.querySelector('form').onsubmit=e=>{e.preventDefault();let name=ui.querySelector('input').value.trim();if(name){s={name,seen:[]};go(0)}}}
 function resume(){s=structuredClone(save);go(s.step)}
 const topbar=t=>'<header>'+t+btn('Menu','home()')+'</header>'
@@ -53,7 +53,7 @@ if(i===6)return city(true)
 let [pic,who,line,choices,next=i+1]=story[i]
 if(i>=7&&i<=9){if(!s.seen.includes(i))s.seen.push(i);next=s.seen.length===3?10:6}
 if(i===7||i===9)return encounter(i===7?0:1,line,next)
-view(pic,topbar('Cap. 01 · O relógio partido'+note)+'<article><b>'+who+'</b><p>'+line+'</p>'+(choices?choices.map(([x,k])=>btn(x,'go('+k+')')).join(''):i===12?btn('Treinar com Kael','train()','gold')+btn('Voltar ao título','home()'):btn(next===6?'Mapa de Aion ◆':'Avançar ▶','go('+next+')','gold'))+'</article>')
+view(pic,topbar('Cap. 01 · O relógio partido'+note)+'<article><b>'+who+'</b><p>'+line+'</p>'+(choices?choices.map(([x,k])=>btn(x,'go('+k+')')).join(''):i===12?btn('Duelar com Kael','duel(0)','gold')+btn('Voltar ao título','home()'):btn(next===6?'Mapa de Aion ◆':'Avançar ▶','go('+next+')','gold'))+'</article>')
 }
 home()
 </script></html>

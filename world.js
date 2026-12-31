@@ -1,3 +1,4 @@
+function duel(i){location.href='duelo/'+(i?'?rival=selene':'')}
 let position=.5, campaign=false
 const residents=[
  ['Kael','X-Saber',32,56,'#ee6622','#24895d','Você viu o relógio? Dá tempo de treinar antes do torneio. Prometo pegar leve… talvez.'],
@@ -30,7 +31,7 @@ function visit(j){
  if(j!==1)return meet(j===0?0:1)
  panel(-1,'O bilhete continua sobre a mesa. Volte ao menu para jogar a história.')
 }
-function meet(i){panel(i,residents[i][1],btn('Conversar','speak('+i+')')+(i===0?btn('Treinar','train(0,true)','gold'):'')+(i<2?btn('Presentear','gift('+i+')'):'')+(i===0?btn('Convidar','invite()'):''))}
+function meet(i){panel(i,residents[i][1],btn('Conversar','speak('+i+')')+(i<2?btn('Duelar','duel('+i+')','gold'):'')+(i<2?btn('Presentear','gift('+i+')'):'')+(i===0?btn('Convidar','invite()'):''))}
 function speak(i){panel(i,residents[i][6])}
 let bonds={}
 try{bonds=JSON.parse(localStorage.aionBonds||'{}')}catch{}
