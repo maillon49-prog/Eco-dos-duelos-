@@ -3,7 +3,12 @@ const $=s=>document.querySelector(s)
 const sky=new URLSearchParams(location.search).get('rival')==='selene'
 const rival=sky?'Selene':'Kael', names=['Você',rival]
 $('#rival').textContent=rival
-$('#portrait').src='../portrait'+Number(sky)+'.webp'
+$('#portrait').src='../cast/avatar-'+rival.toLowerCase()+'.webp'
+$('#portrait').alt=rival
+function leave(){
+ if(window.frameElement?.id==='arenaFrame')parent.leaveArena()
+ else location.href='../'
+}
 try{$('#me').textContent=JSON.parse(localStorage.aion1).name}catch{}
 const rules={startingLP:8000,startingDrawCount:5,drawCountPerTurn:1}
 const query=(controller,location)=>lib.duelQueryLocation(h,{controller,location,flags:0x303})
@@ -48,9 +53,12 @@ $('#zoom').onclick=()=>{
 }
 $('#menu').onclick=()=>{
  const box=popup()
+ const full=button(box,'Tela cheia',()=>{})
+ full.dataset.full=''
+ screenMode.sync()
  button(box,'Novo duelo',()=>location.reload())
  button(box,'Enfrentar '+(sky?'Kael':'Selene'),()=>location.search=sky?'?rival=kael':'?rival=selene')
- button(box,'Voltar a Aion',()=>location.href='../')
+ button(box,'Voltar a Aion',leave)
  const p=document.createElement('p')
  p.textContent=['Histórico do duelo',...log.slice().reverse()].join('\n')
  box.append(p)
@@ -404,7 +412,7 @@ function note(str){log.push(str);$('#notice').textContent=str}
 function finish(str){
  resetPanels();note(str);moves.replaceChildren()
  button(moves,'Jogar de novo',()=>location.reload())
- button(moves,'Voltar',()=>location.href='../')
+ button(moves,'Voltar',leave)
  decision(str,[...moves.children],true)
 }
 function fail(e){console.error(e);finish('Duelo interrompido · '+e.message)}

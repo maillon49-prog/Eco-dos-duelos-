@@ -143,3 +143,6 @@ main{position:relative}
  .slot.def img,.slot.def.back:before{height:min(100%,11.4vw)}
  .row .slot:not(.def) img,.row .slot:not(.def).back:before{max-width:100%;height:min(100%,16vw)}
 }
+header img:first-child,header img:last-child{object-position:center;object-fit:cover;border-radius:14%;box-shadow:0 0 7px #28d4ff88;background:linear-gradient(145deg,#21699b,#0c1636)}
+header img:last-child{box-shadow:0 0 7px #ff5f8f88;background:linear-gradient(215deg,#913550,#300e29)}
+header img:first-child{transform:scaleX(-1)}

@@ -1,4 +1,12 @@
-function duel(i){location.href='duelo/'+(i?'?rival=selene':'')}
+function duel(i){
+ const url='duelo/'+(i?'?rival=selene':'')
+ if(!screenMode.active()){location.href=url;return}
+ const frame=document.createElement('iframe')
+ frame.id='arenaFrame';frame.title='Arena de Aion';frame.src=url
+ document.body.append(frame)
+ frame.focus()
+}
+function leaveArena(){document.querySelector('#arenaFrame')?.remove();home()}
 let position=.5, campaign=false
 const residents=[
  ['Kael','X-Saber',32,56,'#ee6622','#24895d','Você viu o relógio? Dá tempo de treinar antes do torneio. Prometo pegar leve… talvez.'],
@@ -46,7 +54,8 @@ function invite(){
 }
 function panel(i,msg,actions='',next){
  const talk=document.getElementById('talk')
- talk.innerHTML=`<div class="shade">${i===0||i===1?'<img src="portrait'+i+'.webp">':''}<article><b>${residents[i]?.[0]||'Casa'} ${i>=0&&i<2?(bonds[i]?'♥♥':'♥♡'):''} ${!i&&bonds.partner?' · Parceiro':''}</b><p>${msg}</p>${actions}${next?btn(next===6?'Mapa de Aion':'Avançar','go('+next+')'):btn('Voltar','closeTalk()')}</article></div>`
+ const mood=actions&&i<2?'quiet':i===0&&next?'serious':i===1&&msg.includes('presente')?'angry':'talk'
+ talk.innerHTML=`<div class="shade">${i<0?'':actors(i,mood)}<article><b>${residents[i]?.[0]||'Casa'} ${i>=0&&i<2?(bonds[i]?'♥♥':'♥♡'):''} ${!i&&bonds.partner?' · Parceiro':''}</b><p>${msg}</p>${actions}${next?btn(next===6?'Mapa de Aion':'Avançar','go('+next+')'):btn('Voltar','closeTalk()')}</article></div>`
 }
 function closeTalk(){document.getElementById('talk').innerHTML=''}
 function encounter(i,line,next){city(true);panel(i,line,'',next)}

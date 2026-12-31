@@ -2,6 +2,12 @@
 
 RPG em português com prólogo, mapa de Aion e duelos individuais contra o computador. [Jogar no navegador](https://maillon49-prog.github.io/Eco-dos-duelos-/).
 
+## História e tela cheia
+
+Continuar usa o nome, a cena e as marcas em `aion1` no navegador. Rever abertura não altera esse progresso. A afinidade é lida separadamente de `aionBonds`. A versão das páginas não faz parte do save. Ao publicar uma versão nova, aumente o número em `version.txt` e na comparação em `index.html`, e atualize os identificadores dos arquivos alterados.
+
+Em navegadores com suporte, Tela cheia fica no título e no menu do turno. Em paisagem, a conversa mostra os dois participantes. Em retrato, destaca quem está falando.
+
 ## Arena
 
 Em `duelo/`, você usa Mitsurugi contra Kael (X-Saber). Em `duelo/?rival=selene`, Selene usa Sky Striker. Cada partida começa com 8.000 LP, cinco cartas e embaralhamento novo. Você começa. OCGCore processa as regras, os scripts e as respostas. O adversário usa uma estratégia simples em JavaScript. Os dois desafios guiados do menu continuam separados do motor.
@@ -14,7 +20,7 @@ As 105 imagens enviadas para este projeto ficam em `pics/`. As substituições o
 
 ## Executar localmente
 
-Execute `python3 -m http.server 8000 --bind 127.0.0.1` na raiz e abra http://127.0.0.1:8000/. Os testes em `tests/arena.py` e `tests/positions.py` usam Python com Playwright e Chromium.
+Execute `python3 -m http.server 8000 --bind 127.0.0.1` na raiz e abra http://127.0.0.1:8000/. Os testes em `tests/story.py`, `tests/arena.py` e `tests/positions.py` usam Python com Playwright e Chromium.
 
 ### Componentes e fontes
 

@@ -75,7 +75,7 @@ async function train(round=0,fromMap=false){
   const phase=ended&&!lostManju||!mine?3:2
   view('map',`<div class="board">
   <aside></aside><div class="table">
-  <div class="score"><img src="bg.webp"><span><span class="playerName">${esc(save?.name||'Você')}</span> ${mine} LP</span><small>Treino ${round+1}/2</small><span>${lp} LP　Kael</span><img src="portrait0.webp"></div>
+  <div class="score"><img src="cast/avatar-hero.webp"><span><span class="playerName">${esc(save?.name||'Você')}</span> ${mine} LP</span><small>Treino ${round+1}/2</small><span>${lp} LP　Kael</span><img src="cast/avatar-kael.webp"></div>
   <div class="mat">${row()}${row(attack?1:null)}<div class="phase">${['DP','SP','MP1','BP','MP2','EP'].map((x,j)=>j===phase?'<strong>'+x+'</strong>':x).join('　')}</div>${row(summoned?0:null)}${row()}</div>
   <div class="hand">${hand.map(n=>tile(cards.findIndex(c=>c[0]===n))).join('')}</div>
   <div class="console"><p aria-live="polite">${ended?(lp?'Tente novamente · ':'Vitória · '):''}${log}</p><div class="moves">${actions.join('')}${btn(fromMap?'Mapa':'Menu',fromMap?'city()':'home()')}</div></div>

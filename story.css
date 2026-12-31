@@ -1,0 +1,60 @@
+#arenaFrame{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#040a1a;z-index:50}
+[hidden]{display:none!important}
+.tools{position:absolute;right:3%;top:3%;display:flex;gap:6px;align-items:center}
+.tools button,.tools a{font:600 max(12px,1.25cqw) Arial;clip-path:none;border-radius:5px;min-height:34px;padding:8px 12px;color:#e3f5ff;background:#061631d9;border:1px solid #85b4d878}
+.tools a{color:#ffe59a}
+.cast{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cast .figure,.shade .cast .figure{position:absolute;width:48%;max-width:none;height:111%;top:1%;bottom:auto;object-fit:contain;object-position:50% 0;transform:none;filter:drop-shadow(0 4px 6px #09112933)}
+.cast .figure.hero{left:3%;scale:-1 1}
+.cast .figure.partner{left:49%}
+.cast.solo .figure{left:26%}
+.cast .figure.listening,.shade .cast .figure.listening{filter:brightness(.69) saturate(.8);top:5%;height:105%}
+.cast .figure.speaking{animation:arrive .35s ease-out}
+@keyframes arrive{from{translate:0 1.4%;filter:brightness(.8)}to{translate:0}}
+#ui:has(.cast) header{z-index:3}
+#ui:has(.cast) header button{pointer-events:auto}
+#ui:has(.shade) header{z-index:auto}
+#ui:has(.cast) article,#ui:has(.opening) article{background:linear-gradient(106deg,#07152bf7,#10223eee 74%,#112e50f5);color:#f9fbff;border:1px solid #85d9ff;box-shadow:0 0 0 3px #061326a6,0 8px 20px #06132666;border-radius:7px;padding:1.55cqw 2.6cqw;bottom:4%;max-height:49%;overflow:auto}
+#ui:has(.cast) article b,#ui:has(.opening) article b{background:none;padding:0;color:#ffdf89;letter-spacing:.02em}
+#ui:has(.cast) article p,#ui:has(.opening) article p{margin:.25em 0}
+#ui:has(.cast) article button,#ui:has(.opening) article button{margin-top:.3em}
+.opening{position:absolute;top:10%;height:44%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 2px 6px #060c1a;gap:1.2dvh}
+.opening strong{font:italic bold min(6.2cqw,10vh)/1 Georgia;color:#ffedbc}
+.opening small{color:white;text-align:center}
+.watch{position:relative;height:53%;aspect-ratio:1;background:repeating-conic-gradient(#ffd996 0deg 2deg,transparent 2deg 30deg),#071731;border-radius:50%;border:3px double #fdda9d;box-shadow:0 3px 16px #040b1c99}
+.watch:before{content:'';position:absolute;inset:9%;border:1px solid #ffd99670;border-radius:50%;background:#0c1b32}
+.watch:after,.watch i,.watch i:before{content:'';position:absolute;left:49%;width:3%;bottom:50%;height:34%;background:#ffdf9a;transform-origin:50% 100%;transform:rotate(90deg);border-radius:4px}
+.watch:after{height:24%;transform:rotate(247.5deg)}
+.watch i{height:39%;background:transparent;transform:none}
+.watch i:before{width:52%;height:100%;bottom:0;left:24%;background:#ff6262;z-index:1;animation:backwardsTick 60s steps(60,end) infinite}
+.watch i:after{content:'';position:absolute;inset:0;background:#ffdf9a;transform-origin:50% 100%;transform:rotate(90deg)}
+@keyframes backwardsTick{from{transform:rotate(145deg)}to{transform:rotate(-215deg)}}
+#scene:has(~ #ui .opening):after{background:#0b162b80}
+#scene:has(~ #ui .cast):after{background:linear-gradient(#08152f60,#051b3311 50%,#02071fd4)}
+.score img:first-child,.score img:last-child{object-position:center;aspect-ratio:1;width:auto;background:#123864}
+@media(orientation:landscape){
+ main{height:100dvh}
+ section{width:min(44%,90dvh);top:48%}
+ section button{min-height:clamp(29px,8.5dvh,62px);margin:.85dvh 0;padding-block:.75dvh}
+ h1{font-size:min(12cqw,21dvh);margin:1dvh 0 2.8dvh}
+ h1 span{font-size:min(6.4cqw,11dvh)}
+ footer{bottom:2%}
+ #ui:has(.cast) article,#ui:has(.opening) article{font-size:clamp(14px,min(2cqw,4.4dvh),32px)}
+}
+@media(orientation:portrait){
+ .cast .figure.listening{display:none}
+ .cast .figure.speaking,.shade .cast .figure.speaking{top:6%;left:-4%;height:78%;width:108%;object-position:50% 50%}
+ #ui:has(.cast) article,#ui:has(.opening) article{padding:4.5cqw;bottom:6%;max-height:48%}
+ .opening{top:16%;height:43%}
+ .opening strong{font-size:13cqw}
+ .opening small{max-width:88%;line-height:1.5}
+ .tools{top:max(2%,env(safe-area-inset-top))}
+ footer{letter-spacing:.04em;bottom:max(2%,env(safe-area-inset-bottom))}
+ section{bottom:9%}
+ section button{min-height:min(6.5dvh,48px);margin:1dvh 0}
+}
+@media(prefers-reduced-motion:reduce){.cast .figure.speaking,.watch i:before{animation:none}}
+
+.watch i:after{height:85%}
+@media(orientation:landscape){#ui:has(.cast) header{top:1.8%}}
+@media(orientation:portrait) and (max-height:660px){section{bottom:10%}h1{font-size:17cqw;margin-bottom:4cqw}h1 span{font-size:9cqw}}
