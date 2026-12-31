@@ -1,0 +1,75 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Álbum de Aion</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:850px;background:#081222;color:#f6faff;font:15px/1.4 system-ui;padding:16px}
+header{background:linear-gradient(90deg,#0d2345 5%,#11264cbc 54%,transparent),url(../city.webp) center/cover;padding:20px;border-radius:16px;margin-bottom:16px}
+a,small{color:#9ae8ff;font-weight:bold}h1{margin:18px 0 4px;letter-spacing:-1px}p{color:#bed0e5;margin:8px 0 14px}
+button,select,input,.upload{font:inherit;font-weight:600;background:#162841;color:white;border:1px solid #395171;border-radius:10px;padding:11px;cursor:pointer}
+nav,.tools,article{display:flex;align-items:center;gap:9px}nav>*{flex:1;min-width:0}input{width:100%;margin:10px 0;font-weight:400}button:disabled{opacity:.55}
+article{border-bottom:1px solid #233853;padding:13px 0}article div{flex:1}article small{display:block;font-weight:400;margin-top:4px}img,.slot{width:46px;height:64px;object-fit:contain;background:#102035;border-radius:5px;display:grid;place-items:center;color:#80a3ce}
+.upload{font-size:13px;color:#b9edff}.upload:focus-within{outline:2px solid white}.upload input{position:absolute;width:1px;height:1px;opacity:0;padding:0}
+#download{background:#ffc765;color:#112038;border:none;flex:1}.tools{margin:12px 0;flex-wrap:wrap}
+progress{width:100%;accent-color:#4be2bd;height:10px}#status{color:#ffde91}a{text-decoration:none}#count{font-weight:bold}
+</style>
+<header><a href="../">‹ Ecos do Tempo</a><h1>Álbum de Aion</h1><small>COLEÇÃO PESSOAL</small></header>
+<p>Toque em “Adicionar” para fotografar sua carta ou escolher uma imagem. Uma foto serve para todas as cópias. Os arquivos ficam neste navegador.</p>
+<nav><select id=group aria-label="Lista"><option>Treino</option><option>Todas</option><option>Mitsurugi</option><option>X-Saber</option><option>Sky Striker</option></select><select id=filter aria-label="Estado"><option>Tudo</option><option>Pendentes</option><option>Com foto</option></select></nav>
+<input type=search id=query placeholder="Buscar pelo nome da carta" aria-label="Buscar carta">
+<div id=count></div><progress id=bar></progress>
+<div class=tools><button id=download disabled>Baixar ZIP</button><button id=txt>Baixar lista</button></div>
+<small>Os downloads incluem o grupo escolhido inteiro, mesmo com filtros de busca.</small>
+<p role=status id=status></p><main></main>
+<script src="../arena.js"></script><script src="listas.js"></script><script src="zip.js"></script>
+<script>
+const $=s=>document.querySelector(s),group=$('#group'),filter=$('#filter'),query=$('#query'),out=$('#status'),down=$('#download')
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+const entries=n=>catalog.get(n).filter(r=>!decks[group.value]||r.deck===group.value)
+const names=()=>group.value==='Treino'?treino:[...catalog.keys()].filter(n=>entries(n).length)
+function render(){
+ const all=names(),done=all.filter(n=>art.has(n)).length
+ $('#count').textContent=done+' de '+all.length+' com foto · '+(all.length-done)+' pendentes'
+ $('#bar').max=all.length;$('#bar').value=done
+ down.disabled=!done;down.textContent='Baixar ZIP ('+done+')'
+ const list=$('main');list.replaceChildren()
+ all.forEach((name,i)=>{
+  const url=art.get(name)
+  if(!norm(name).includes(norm(query.value))||filter.selectedIndex===1&&url||filter.selectedIndex===2&&!url)return
+  const row=document.createElement('article')
+  row.innerHTML=(url?'<img loading="lazy" alt="" src="'+url+'">':'<span class=slot>'+String(i+1).padStart(2,'0')+'</span>')+'<div><b></b><small></small></div><label class=upload>'+(url?'Trocar':'Adicionar')+'<input type=file accept="image/jpeg,image/png,image/webp"></label>'
+  row.querySelector('b').textContent=name
+  row.querySelector('small').textContent=entries(name).map(r=>r.deck+' · '+r.zona+' ×'+r.qtd).join(' / ')
+  row.querySelector('input').onchange=async e=>{
+   const file=e.target.files[0];if(!file)return
+   out.textContent=await storePhoto(name,file)
+   render()
+  }
+  list.append(row)
+ })
+ if(!list.childElementCount)list.textContent='Nenhuma carta neste filtro.'
+}
+function saveFile(blob,file){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob);a.download=file;document.body.append(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function manifest(){return names().map(n=>(art.has(n)?'[x] ':'[ ] ')+n+' — '+entries(n).map(r=>r.deck+' '+r.zona+' ×'+r.qtd).join(', ')).join('\r\n')}
+$('#txt').onclick=()=>saveFile(new Blob([manifest()],{type:'text/plain;charset=utf-8'}),group.value+'.txt')
+down.onclick=async()=>{
+ const pack=zip(),selection=names().filter(n=>art.has(n)),title=group.value
+ pack.add('lista.txt',utf.encode(manifest()))
+ down.disabled=true;group.disabled=true
+ try{
+  for(const [i,n] of selection.entries()){
+   out.textContent='Preparando '+(i+1)+' de '+selection.length
+   const res=await fetch(art.get(n))
+   const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[res.headers.get('content-type')]||'img'
+   pack.add(n.replaceAll(':',' -')+'.'+ext,new Uint8Array(await res.arrayBuffer()))
+  }
+  saveFile(pack.finish(),'Aion-'+title+'.zip')
+  out.textContent='ZIP preparado com '+selection.length+' imagem(ns) e lista.txt.'
+ }catch{out.textContent='Falha ao montar o ZIP. Tente um grupo menor.'}
+ finally{group.disabled=false;down.disabled=false}
+}
+group.onchange=()=>{query.value='';filter.selectedIndex=0;out.textContent='';render()}
+filter.onchange=query.oninput=render
+loaded.then(render)
+</script></html>
