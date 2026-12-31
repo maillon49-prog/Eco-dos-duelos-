@@ -106,3 +106,23 @@ async function train(round=0,fromMap=false){
  })
  paint()
 }
+
+// Leitura ampliada no álbum e na arena, sem alterar o estado do duelo.
+document.addEventListener('click',event=>{
+ const image=event.target.closest('article img[loading], .card img, img.thumb')
+ if(!image)return
+ const dialog=document.createElement('dialog')
+ dialog.style.cssText='background:#08122a;color:white;border:1px solid #859ace;border-radius:10px;padding:8px;max-width:96vw;max-height:98dvh;text-align:center'
+ const full=new Image()
+ full.src=image.src
+ full.alt=image.alt||image.closest('article')?.querySelector('b')?.textContent||'Carta'
+ full.style.cssText='display:block;max-height:82dvh;max-width:88vw;width:auto;height:auto;object-fit:contain'
+ const close=document.createElement('button')
+ close.textContent='Fechar'
+ close.style.marginTop='6px'
+ dialog.append(full,close)
+ document.body.append(dialog)
+ dialog.onclick=()=>dialog.close()
+ dialog.onclose=()=>dialog.remove()
+ dialog.showModal()
+})

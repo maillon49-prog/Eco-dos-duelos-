@@ -72,5 +72,5 @@ down.onclick=async()=>{
 }
 group.onchange=()=>{query.value='';filter.selectedIndex=0;out.textContent='';render()}
 filter.onchange=query.oninput=render
-loaded.then(render)
+loaded.then(()=>{if(art.size)group.value="Todas";render()})
 </script><script src="fflate.js"></script><script src="../ydk/ids.js"></script><script src="importar.js"></script></html>

@@ -28,6 +28,7 @@ picker.onchange=async()=>{
    delete entries[path]
    note.textContent='Processando '+(saved+failed)+' de '+chosen.size
   }
+  if(saved)group.value="Todas"
   render()
   note.textContent=chosen.size?saved+' fotos salvas. '+failed+' não salvas. '+Object.values(labels).filter(n=>!art.has(n)).length+' cartas ainda sem foto.':'Não encontrei imagens com códigos dos três decks.'
  }catch(e){note.textContent='Não consegui ler o ZIP. '+e.message}
