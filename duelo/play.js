@@ -13,7 +13,8 @@ const name=id=>labels[imageId(id)]||token[id]||'Carta oculta'
 const src=id=>art.get(name(id))
 const log=[],used=new Set(),chains=[]
 let cards,lib,h,actor=0,turn=0,phase=0,focus,waiting,attempts=0,hint='',steps=0
-const moves=$('nav')
+// Command handles stay off the board. The current prompt and the cards share them.
+const moves=document.createElement('div')
 function button(container,text,fn,cls=''){
  const el=document.createElement('button')
  el.textContent=text; el.className=cls; el.onclick=fn
@@ -57,20 +58,108 @@ const address=c=>[c.controller,c.location,c.sequence].join('-')
 const slot=c=>document.querySelector('[data-slot="'+address(c)+'"]')
 const commands=()=>[...moves.children].filter(b=>b.card)
 const actions=c=>commands().filter(b=>address(b.card)===address(c))
-const tray=document.createElement('div'),bubble=document.createElement('div')
+let tray=document.createElement('div'),saved=null
+const bubble=document.createElement('div'),resume=$('#resume')
 tray.id='tray';bubble.id='bubble'
 $('main').append(tray)
 document.body.append(bubble)
 function clearPanels(){
  bubble.replaceChildren()
  tray.replaceChildren()
+ tray.className=''
+}
+function resetPanels(){
+ clearPanels()
+ saved=null
+ resume.hidden=true
+}
+function viewTable(){
+ bubble.replaceChildren()
+ if(!tray.children.length||tray.classList.contains('finished'))return
+ if(saved){clearPanels();resume.hidden=false;return}
+ saved={panel:tray,scroll:tray.querySelector('.strip')?.scrollLeft||0,code:focus}
+ tray=document.createElement('div')
+ tray.id='tray'
+ saved.panel.replaceWith(tray)
+ resume.hidden=false
+}
+resume.onclick=()=>{
+ if(!saved)return
+ bubble.replaceChildren()
+ tray.replaceWith(saved.panel)
+ tray=saved.panel
+ const row=tray.querySelector('.strip')
+ if(row)row.scrollLeft=saved.scroll
+ if(saved.code)inspect(saved.code)
+ saved=null
+ resume.hidden=true
+}
+function decision(title,buttons,final=false){
+ clearPanels()
+ tray.className=final?'decision finished':'decision'
+ const heading=document.createElement('strong')
+ heading.textContent=title
+ tray.append(heading)
+ for(const b of buttons){
+  const action=button(tray,b.textContent,()=>b.click(),'answer')
+  const img=b.querySelector('img')
+  if(img)action.prepend(img.cloneNode())
+ }
+ if(!final)button(tray,'Ver mesa',viewTable,'peek')
+}
+function enablePhases(){
+ const codes={'Batalha ▶':'BP','Principal 2':'MP2','Encerrar turno':'EP'}
+ const phases=[...document.querySelectorAll('#phases b')]
+ for(const b of moves.children){
+  const phase=phases.find(el=>el.textContent===codes[b.textContent])
+  if(!phase)continue
+  const go=document.createElement('button')
+  go.textContent=phase.textContent
+  go.className='advance'
+  go.title=b.textContent
+  go.setAttribute('aria-label',b.textContent)
+  go.onclick=()=>b.click()
+  phase.replaceWith(go)
+ }
+ const hidden=commands().filter(b=>!slot(b.card)&&!$('[data-pile="'+b.card.controller+'-'+b.card.location+'"]:enabled'))
+ if(hidden.length)decision('Ações disponíveis', [...moves.children])
+}
+function chooseZones(places,count,type){
+ const picked=new Map()
+ const notice=$('#notice')
+ function update(){
+  notice.textContent=count===1?'Toque em uma zona iluminada':'Escolha as zonas · '+picked.size+' / '+count
+  $('#turn').textContent=count===1?'Escolha a zona':'Zonas '+picked.size+'/'+count
+ }
+ update()
+ for(const place of places){
+  const {player,location,sequence}=place
+  const extra=location===4&&sequence>=5
+  const el=slot({controller:player,location,sequence})||
+   (extra&&slot({controller:1-player,location,sequence:11-sequence}))
+  if(!el)continue
+  el.disabled=false
+  el.classList.add('targetZone')
+  el.setAttribute('aria-label',(player?'Rival · ':'')+(extra?'Extra ':location===4?'Monstro ':sequence===5?'Campo ':'Magia/Armadilha ')+(sequence+1))
+  el.onclick=()=>{
+   if(picked.has(el))picked.delete(el)
+   else picked.set(el,place)
+   el.classList.toggle('picked',picked.has(el))
+   update()
+   if(picked.size===count)respond({type,places:[...picked.values()]})
+  }
+ }
 }
 document.addEventListener('pointerdown',e=>{
  if(!bubble.contains(e.target))bubble.replaceChildren()
 })
 window.addEventListener('resize',()=>bubble.replaceChildren())
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!$('dialog').open)clearPanels()
+ if(e.key==='Escape'&&!$('dialog').open){
+  if(bubble.children.length)bubble.replaceChildren()
+  else if(tray.children.length)viewTable()
+  else if(saved)resume.click()
+ }
 })
 function markAvailable(){
  for(const b of commands()){
@@ -87,7 +176,7 @@ function menuFor(el,c){
  if(c.code)inspect(c.code)
  const list=actions(c)
  if(!list.length)return
- if(tray.children.length&&el.closest('#tray')===null)tray.replaceChildren()
+ if(tray.children.length&&!el.closest('#tray'))viewTable()
  const title=document.createElement('strong')
  title.textContent=name(c.code)
  bubble.append(title)
@@ -110,7 +199,7 @@ function strip(title,entries,select){
  const heading=document.createElement('strong')
  heading.textContent=title+'  ·  '+entries.length
  top.append(heading)
- button(top,'Ver campo ×',clearPanels)
+ button(top,'Ver mesa',viewTable)
  tray.append(top,row,foot)
  for(const entry of entries){
   const {c,caption,enabled}=entry
@@ -131,7 +220,7 @@ function strip(title,entries,select){
  }
  return foot
 }
-function selection(title,items,multi,autoOpen=true){
+function selection(title,items,multi){
  const entries=items.map(b=>{
   const c=b.card
   const zone=({1:'Deck',2:'Mão',4:'Monstro',8:'Magia',16:'Cemitério',32:'Banida',64:'Extra'})[c.location]||'Carta'
@@ -139,7 +228,6 @@ function selection(title,items,multi,autoOpen=true){
   return {b,c,caption:(c.controller?'Rival · ':'')+zone+index+(b.textContent.startsWith('Remover ')?' −':'')}
  })
  const controls=[...moves.children].filter(b=>!b.card)
- const reopen=button(moves,'▤ Lista de cartas',open,'reopen')
  function open(){
   let selected
   const foot=strip(title,entries,({b},el)=>{
@@ -163,8 +251,7 @@ function selection(title,items,multi,autoOpen=true){
   ok.disabled=true
   if(multi)sync()
  }
- moves.prepend(reopen)
- if(autoOpen)open()
+ open()
 }
 function tile(row,c,p,location,sequence){
  const hidden=p&&c?.position&10
@@ -183,6 +270,9 @@ function tile(row,c,p,location,sequence){
 }
 function pile(row,p,loc,label,count){
  const el=button(row,label+' '+count,()=>{
+  if(tray.classList.contains('finished'))return
+  if(tray.children.length)viewTable()
+  resume.hidden=true
   const entries=[]
   query(p,loc).forEach((item,sequence)=>{
    if(!item||p&&(item.position&10))return
@@ -201,7 +291,7 @@ function pile(row,p,loc,label,count){
  el.disabled=!count||loc===1||p&&loc===64
 }
 function render(){
- clearPanels()
+ resetPanels()
  const f=lib.duelQueryField(h)
  $('#turn').textContent='T'+turn+' · '+names[actor]
  $('#myLP').textContent=f.players[0].lp
@@ -309,9 +399,10 @@ function flash(str){
 }
 function note(str){log.push(str);$('#notice').textContent=str}
 function finish(str){
- note(str);moves.replaceChildren()
+ resetPanels();note(str);moves.replaceChildren()
  button(moves,'Jogar de novo',()=>location.reload())
  button(moves,'Voltar',()=>location.href='../')
+ decision(str,[...moves.children],true)
 }
 function fail(e){console.error(e);finish('Duelo interrompido · '+e.message)}
 function describe(d){
@@ -399,11 +490,10 @@ function choose(m){
    if(m.field_mask&(1<<(side+base+sequence)))continue
    const place={player:side?1-m.player:m.player,location:base?8:4,sequence}
    places.push(place)
-   add((side?'Rival · ':'')+(base?'Magia/Armadilha ':sequence>=5?'Extra ':'Monstro ')+(sequence+1),{places:[place]})
   }
-  if(ai||places.length===1||m.count!==1)return {type,places:places.slice(0,m.count||1)}
-  prompt='Escolha a zona'
-  break
+  if(ai)return {type,places:places.slice(0,m.count||1)}
+  chooseZones(places,m.count||1,type)
+  return
  }
  case M.SELECT_UNSELECT_CARD:
   m.select_cards.concat(m.unselect_cards).forEach((c,index)=>add((index<m.select_cards.length?'Selecionar ':'Remover ')+label(c),{index},c,index<m.select_cards.length?1:-5))
@@ -482,7 +572,6 @@ function choose(m){
  if([M.SELECT_IDLECMD,M.SELECT_BATTLECMD,M.SELECT_CHAIN].includes(m.type)){
   options.sort((a,b)=>Number(!!a.c)-Number(!!b.c))
  }
- moves.scrollLeft=moves.scrollTop=0
  for(const {text,data,c} of options){
   const el=button(moves,text,()=>{
    if(c?.code)inspect(c.code)
@@ -502,19 +591,11 @@ function choose(m){
  if([M.SELECT_CARD,M.SELECT_TRIBUTE,M.SELECT_UNSELECT_CARD].includes(m.type)&&commands().length){
   selection(prompt,commands(),false)
  }
- if(m.type===M.SELECT_CHAIN&&commands().length){
-  selection(prompt,commands(),false,false)
- }
- if(m.type===M.SELECT_IDLECMD){
-  const extra=commands().filter(b=>b.card.location===64)
-  if(extra.length){
-   const shortcut=button(moves,'✦ Extra Deck',()=>$('[data-pile="0-64"]').click(),'gold')
-   moves.prepend(shortcut)
-  }
- }
+ else if(m.type===M.SELECT_IDLECMD||m.type===M.SELECT_BATTLECMD)enablePhases()
+ else decision((attempts?'Tente outra opção · ':'')+prompt+(m.type===M.SELECT_CHAIN?' — '+log.at(-1):''),[...moves.children])
 }
 function respond(data){
- clearPanels()
+ resetPanels()
  try{moves.replaceChildren();lib.duelSetResponse(h,data);advance()}catch(e){fail(e)}
 }
 function advance(){
@@ -546,7 +627,7 @@ function advance(){
   }else{waiting=messages.at(-1);attempts=0}
   render()
   const reply=choose(waiting)
-  if(!reply){moves.scrollLeft=moves.scrollTop=0;return}
+  if(!reply)return
   if(waiting.player===1&&++steps>180)throw Error('Limite de ações de '+rival)
   if(waiting.player===1&&[M.SELECT_IDLECMD,M.SELECT_BATTLECMD].includes(waiting.type)){
    setTimeout(()=>respond(reply),420);return

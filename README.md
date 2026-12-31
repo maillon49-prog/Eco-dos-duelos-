@@ -8,7 +8,7 @@ Em `duelo/`, você usa Mitsurugi contra Kael (X-Saber). Em `duelo/?rival=selene`
 
 Toque na carta para abrir as ações daquela cópia ou na imagem grande para ampliar. O brilho azul indica uma jogada disponível, o dourado uma ativação e o laranja um ataque. Toque em Extra, Cem. ou Ban. para consultar a pilha. As cartas disponíveis aparecem primeiro.
 
-Deslize a lista de alvos e materiais, marque as cartas e confirme. Use Ver campo para recolher o painel e Lista de cartas para reabrir. O menu de turno mostra o histórico. Deslize a faixa de ações se houver mais opções. Use Passar para recusar uma resposta opcional. Em seleções múltiplas marque as cartas e confirme. A partida não é salva ao sair.
+Deslize a lista de alvos e materiais, marque as cartas e confirme. Use Ver mesa para recolher o painel e Voltar à escolha para recuperar a seleção. Para posicionar uma carta, toque em uma zona iluminada. Na barra central, BP inicia a batalha, MP2 abre a segunda fase principal e EP encerra o turno. O menu de turno mostra o histórico. Use Passar para recusar uma resposta opcional. Em seleções múltiplas marque as cartas e confirme. A partida não é salva ao sair.
 
 As 105 imagens enviadas para este projeto ficam em `pics/`. As substituições opcionais do álbum e o progresso da história ficam no navegador. Os textos de algumas cartas e opções aparecem em inglês. Esta integração não implementa todas as mensagens possíveis de outras cartas do jogo.
 
