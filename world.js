@@ -9,8 +9,8 @@ function duel(i){
 function leaveArena(){document.querySelector('#arenaFrame')?.remove();home()}
 let position=.5, campaign=false
 const residents=[
- ['Kael','X-Saber',32,56,'#ee6622','#24895d','Você viu o relógio? Dá tempo de treinar antes do torneio. Prometo pegar leve… talvez.'],
- ['Selene','Sky Striker',69,35,'#dceafd','#416cd8','Não atravesse a ponte depois do terceiro sino. A cidade do outro lado ainda não existe.'],
+ ['Kael','Sabre-X',32,56,'#ee6622','#24895d','Você viu o relógio? Dá tempo de treinar antes do torneio. Prometo pegar leve… talvez.'],
+ ['Selene','Força Celeste',69,35,'#dceafd','#416cd8','Não atravesse a ponte depois do terceiro sino. A cidade do outro lado ainda não existe.'],
  ['Lia','Cartógrafa',9,57,'#814bb3','#d65474','A arena fica a oeste. Para achar a torre, siga o rio para leste.'],
  ['Theo','Relojoeiro',44,29,'#643530','#d59740','Todos os relógios pararam às oito e quinze. Só o da sua casa anda para trás.'],
  ['Mira','Mensageira',58,60,'#22aaaf','#bf355e','Acabei de entregar um bilhete seu. O estranho é que você ainda não escreveu.'],

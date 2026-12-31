@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Aion • Arquivos YDK</title>
 <style>
-body{background:#080f1f;color:#f5faff;max-width:770px;margin:auto;padding:16px;font:16px/1.45 system-ui}header{padding:22px;background:linear-gradient(95deg,#071730 15%,transparent),url(../city.webp) center/cover;border-radius:15px}h1{margin:0;font-size:26px}h2{font-size:18px;margin:22px 0 8px}p,small{color:#b5c8da}a{color:#8be6ff}nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}button,nav a,label{border:1px solid #395270;background:#172a44;color:white;font:600 14px system-ui;padding:12px;border-radius:9px;cursor:pointer;text-decoration:none}nav>*{flex:auto;text-align:center}label{display:block}label input{display:block;margin-top:7px;max-width:100%}header a,button{background:#ffd171;color:#0a1c37;padding:10px 16px;border-radius:8px;font-weight:bold;display:inline-block;text-decoration:none;margin-top:12px}button:disabled{opacity:.5}article{padding:11px 0;border-top:1px solid #243a52;display:flex;gap:12px;align-items:center}article div{flex:1}article label{position:relative;padding:8px}article input{position:absolute;opacity:0;inset:0;width:100%;margin:0}img{width:42px;height:58px;object-fit:contain}#msg{color:#ffe09a}summary{cursor:pointer}details{margin:12px 0}
+body{background:#080f1f;color:#f5faff;max-width:770px;margin:auto;padding:16px;font:16px/1.45 system-ui}header{padding:22px;background:linear-gradient(95deg,#071730 15%,transparent),url(../city.webp) center/cover;border-radius:15px}h1{margin:0;font-size:26px}h2{font-size:18px;margin:22px 0 8px}p,small{color:#b5c8da}a{color:#8be6ff}nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}button,nav a,label{border:1px solid #395270;background:#172a44;color:white;font:600 14px system-ui;padding:12px;border-radius:9px;cursor:pointer;text-decoration:none}nav>*{flex:auto;text-align:center}label{display:block}label input{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:2px solid #8be6ff}header a,button{background:#ffd171;color:#0a1c37;padding:10px 16px;border-radius:8px;font-weight:bold;display:inline-block;text-decoration:none;margin-top:12px}button:disabled{opacity:.5}article{padding:11px 0;border-top:1px solid #243a52;display:flex;gap:12px;align-items:center}article div{flex:1}article label{position:relative;padding:8px}article input{position:absolute;opacity:0;inset:0;width:100%;margin:0}img{width:42px;height:58px;object-fit:contain}#msg{color:#ffe09a}summary{cursor:pointer}details{margin:12px 0}
 </style>
 <header>ECOS DO TEMPO<h1>Central de decks</h1><a download href="Aion.zip">↓ Baixar os 3 YDK em ZIP</a></header>
 <h2>1. Escolha uma lista</h2>
@@ -12,12 +12,13 @@ body{background:#080f1f;color:#f5faff;max-width:770px;margin:auto;padding:16px;f
 <label>Selecionar imagens em lote<input id=photos type=file multiple accept="image/jpeg,image/png,image/webp"></label>
 <div id=progress></div><button disabled id=exportar>Baixar ZIP de imagens</button>
 <p id=msg role=status></p><main></main>
-<script src="ids.js"></script><script src="../arena.js?v=3"></script><script src="../cartas/zip.js"></script>
+<script src="ids.js"></script><script src="../arena.js?v=8"></script><script src="../cartas/zip.js"></script>
 <script>
 const $=s=>document.querySelector(s),statusLine=$('#msg'),download=$('#exportar')
 const names=['Mitsurugi','X-Saber','Sky-Striker']
+const deckLabel=name=>({'X-Saber':'Sabre-X','Sky-Striker':'Força Celeste'}[name]||name)
 let items=new Map()
-const title=id=>labels[id]||'ID '+id
+const title=id=>labels[id]||'Código '+id
 function parse(text){
  let section=-1,counts=[0,0,0],ids=[]
  for(let line of text.split(/\r?\n/)){
@@ -40,17 +41,17 @@ async function load(files){
    sum.push(file.name+' · '+counts.join(' / '))
    for(const id of ids)next.set(id,(next.get(id)||0)+1)
   }
-  items=next;$('#summary').textContent='Principal / Extra / Auxiliar — '+sum.join(' • ')
+  items=next;$('#summary').textContent='Principal / Adicional / Auxiliar — '+sum.join(' • ')
   statusLine.textContent='';render()
- }catch(e){statusLine.textContent=e.message}
+ }catch(e){statusLine.textContent=/^(Confira o formato|A lista está)/.test(e.message)?e.message:'Não foi possível abrir o arquivo. Confira a lista e tente novamente.'}
 }
 function preset(list){return Promise.all(list.map(async name=>{
  const r=await fetch(name+'.ydk')
  if(!r.ok)throw Error()
- return new File([await r.blob()],name+'.ydk')
+ return new File([await r.blob()],deckLabel(name)+'.ydk')
 })).then(load).catch(()=>statusLine.textContent='Erro ao abrir a lista.')}
 for(const name of [...names,'Todos']){
- const b=document.createElement('button');b.textContent=name;b.onclick=()=>preset(name==='Todos'?names:[name]);$('#presets').append(b)
+ const b=document.createElement('button');b.textContent=deckLabel(name);b.onclick=()=>preset(name==='Todos'?names:[name]);$('#presets').append(b)
 }
 $('#ydk').onchange=e=>load([...e.target.files])
 const clean=s=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'')
@@ -79,7 +80,7 @@ function render(){
 }
 download.onclick=async()=>{
  download.disabled=true
- const pack=zip(),rows=['ID;Nome;Quantidade;Imagem']
+ const pack=zip(),rows=['Código;Nome;Quantidade;Imagem']
  try{
  for(const [id,q] of items){
   const name=title(id),url=art.get(name)

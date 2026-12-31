@@ -35,7 +35,7 @@ with sync_playwright() as api:
         expect(page.locator('#tray')).to_be_visible()
 
     page.add_init_script('Math.random=()=>0')
-    page.route('**/rules.json', lambda r: r.fulfill(json=data))
+    page.route('**/rules.json*', lambda r: r.fulfill(json=data))
     data['decks']['Mitsurugi'][0][-5:] = [12580477, 40543231, 18176525, 14558127, 95492061]
     data['decks']['X-Saber'][0][-5:] = [90508760] * 4 + [84192580]
     page.goto(base + 'duelo/')

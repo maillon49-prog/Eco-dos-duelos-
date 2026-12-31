@@ -1,4 +1,6 @@
 // Treinos fechados. Sem respostas do adversário ou efeitos opcionais.
+const rulesUrl=new URL('duelo/rules.json?v=8',document.currentScript.src)
+let albumTexts
 const art=new Map(Object.entries(labels).map(([id,name])=>[name,new URL('pics/'+id+'.jpg',document.currentScript.src).href]))
 const database=new Promise(resolve=>{
  try{
@@ -75,8 +77,8 @@ async function train(round=0,fromMap=false){
   const phase=ended&&!lostManju||!mine?3:2
   view('map',`<div class="board">
   <aside></aside><div class="table">
-  <div class="score"><img src="cast/avatar-hero.webp"><span><span class="playerName">${esc(save?.name||'Você')}</span> ${mine} LP</span><small>Treino ${round+1}/2</small><span>${lp} LP　Kael</span><img src="cast/avatar-kael.webp"></div>
-  <div class="mat">${row()}${row(attack?1:null)}<div class="phase">${['DP','SP','MP1','BP','MP2','EP'].map((x,j)=>j===phase?'<strong>'+x+'</strong>':x).join('　')}</div>${row(summoned?0:null)}${row()}</div>
+  <div class="score"><img src="cast/avatar-hero.webp"><span><span class="playerName">${esc(save?.name||'Você')}</span> ${mine} PV</span><small>Treino ${round+1}/2</small><span>${lp} PV　Kael</span><img src="cast/avatar-kael.webp"></div>
+  <div class="mat">${row()}${row(attack?1:null)}<div class="phase">${['Com','Apo','P1','Bat','P2','Fim'].map((x,j)=>j===phase?'<strong>'+x+'</strong>':x).join('　')}</div>${row(summoned?0:null)}${row()}</div>
   <div class="hand">${hand.map(n=>tile(cards.findIndex(c=>c[0]===n))).join('')}</div>
   <div class="console"><p aria-live="polite">${ended?(lp?'Tente novamente · ':'Vitória · '):''}${log}</p><div class="moves">${actions.join('')}${btn(fromMap?'Mapa':'Menu',fromMap?'city()':'home()')}</div></div>
   </div></div>`)
@@ -102,7 +104,7 @@ async function train(round=0,fromMap=false){
   battle(){let damage=1400-attack;ended=true
    if(damage<0){mine=0;lostManju=true;summoned=false;log='Kael — Meu monstro era mais forte. Use sua Magia antes de atacar!'}
    else{lp=0;attack=0;log=tough?'200 de dano! Kael — Tá bom, você ganhou. Agora olha a hora… O relógio da arena voltou a andar!':'1400 de dano direto! Kael — Agora quero ver você vencer com meu Faultroll em campo.'}
-   paint();effect('hit',(damage<0?'Você':'Kael')+' −'+Math.abs(damage)+' LP')}
+   paint();effect('hit',(damage<0?'Você':'Kael')+' −'+Math.abs(damage)+' PV')}
  })
  paint()
 }
@@ -120,9 +122,30 @@ document.addEventListener('click',event=>{
  const close=document.createElement('button')
  close.textContent='Fechar'
  close.style.marginTop='6px'
- dialog.append(full,close)
+ const name=full.alt
+ const code=Object.keys(labels).find(id=>labels[id]===name)
+ const heading=document.createElement('strong')
+ heading.textContent=name
+ heading.style.cssText='display:block;color:#ffe291;margin:6px'
+ const description=document.createElement('p')
+ description.style.cssText='text-align:left;white-space:pre-line;line-height:1.45;margin:12px auto;max-width:min(83vw,32em)'
+ if(code){
+  description.textContent='Carregando efeito…'
+  full.style.margin='auto'
+  full.style.maxHeight='58dvh'
+  albumTexts??=fetch(rulesUrl).then(async response=>{
+   if(!response.ok)throw Error()
+   const {cards}=await response.json()
+   return Object.fromEntries(Object.entries(cards).map(([id,c])=>[id,c.desc]))
+  })
+  albumTexts.then(texts=>{description.textContent=texts[code]}).catch(()=>{
+   albumTexts=null
+   description.textContent='Não foi possível carregar o efeito. Confira sua conexão e tente novamente.'
+  })
+ }
+ dialog.append(heading,full,description,close)
  document.body.append(dialog)
- dialog.onclick=()=>dialog.close()
+ close.onclick=full.onclick=()=>dialog.close()
  dialog.onclose=()=>dialog.remove()
  dialog.showModal()
 })

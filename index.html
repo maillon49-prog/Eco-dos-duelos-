@@ -13,7 +13,7 @@ button:active{transform:translateY(2px)}h2{font-size:max(20px,3cqw);margin:1cqw 
 article{position:absolute;bottom:5%;left:5%;width:90%;background:linear-gradient(115deg,#061231fa,#102655ee);border:2px solid #80dfff;box-shadow:0 0 0 4px #06112caa;padding:1.7cqw 3cqw;font-size:max(16px,2cqw);line-height:1.35}
 b{display:block;color:#ffd474;font-style:italic}p{margin:.45em 0}article button{margin:.3em .3em 0 0;font-size:max(14px,1.6cqw)}.pin{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}.pin:active{transform:translate(-50%,-47%)}.pin:before{content:'◆ ';color:#5aefff}#scene.map:after{background:linear-gradient(#02132bc9,transparent 30%,transparent 70%,#010924c9)}
 @media(max-aspect-ratio:1/1){main{height:100dvh}#scene{background-position:50% center}#scene.bg{background-position:85% center}#scene:after{background:linear-gradient(transparent 25%,#03091cf2 83%)}section{width:88%;top:auto;bottom:9%;transform:none}h1{font-size:21cqw;margin-bottom:7cqw}h1 span{font-size:11cqw}section button,input{margin:2cqw 0;width:90%;min-height:45px}article{padding:5cqw}header{letter-spacing:.05em}.pin{font-size:13px}}
-</style><link rel=stylesheet href=arena.css><link rel=stylesheet href="story.css?v=7"><script src="screen.js?v=7"></script><script defer src="world.js?v=7"></script><script src="ydk/ids.js"></script><script defer src="arena.js?v=7"></script><main><div id=scene></div><div id=ui></div></main>
+</style><link rel=stylesheet href=arena.css><link rel=stylesheet href="story.css?v=8"><script src="screen.js?v=8"></script><script defer src="world.js?v=8"></script><script src="ydk/ids.js"></script><script defer src="arena.js?v=8"></script><main><div id=scene></div><div id=ui></div></main>
 <script>
 const ui=document.querySelector('#ui'),bg=document.querySelector('#scene'),key='aion1'
 let s,save,replay=false
@@ -38,7 +38,7 @@ async function checkVersion(){
  try{
   const r=await fetch('version.txt',{cache:'no-store',signal:AbortSignal.timeout(3000)})
   const build=Number(await r.text())
-  if(r.ok&&Number.isInteger(build)&&build>7&&ui.querySelector('footer')){
+  if(r.ok&&Number.isInteger(build)&&build>8&&ui.querySelector('footer')){
    const link=document.createElement('a')
    link.href='?v='+build
    link.textContent='Atualizar jogo'
@@ -64,11 +64,19 @@ ui.innerHTML=people+(id<0||people?'':'<img class="actor" alt="" src="portrait'+i
 function home(){
  replay=false
  view('bg','<div class="tools">'+(save?btn('▷ Rever abertura','revisit()'):'')+'<button hidden data-full></button></div><section><small>✦ &nbsp; Crônicas de Aion</small><h1>Ecos<span>do Tempo</span></h1>'+(save?btn('▶ &nbsp; Continuar','resume()','gold'):'')+btn('◆ &nbsp; Novo jogo','start()',save?'':'gold')+btn('⚔ &nbsp; Duelar com Kael','duel(0)')+btn('◇ &nbsp; Mapa de Aion','city(false)')+btn('▤ &nbsp; Duelistas','roster(0)')+'</section><footer><a href="duelo/?rival=selene" onclick="duel(1);return false" style="color:#ffda84;background:#112449;padding:6px">⚔ Selene</a> <a href="#" onclick="train();return false" style="color:white;background:#112449;padding:6px">Desafios guiados</a> <a style="pointer-events:auto;color:white;padding:6px;background:#112449" href="cartas/">Álbum ↗</a></footer>');screenMode.sync()}
-function start(){view('bg','<section><small>Registro de duelista</small><h2>Qual é seu nome?</h2><form><input required maxlength=16 placeholder="Seu nome" autocomplete=off aria-label="Nome"><button class=gold>'+(save?'Substituir progresso':'Começar')+'</button></form>'+btn('Voltar','home()')+'</section>');ui.querySelector('form').onsubmit=e=>{e.preventDefault();let name=ui.querySelector('input').value.trim();if(name){s={name,seen:[]};go(0)}}}
+function start(){view('bg','<section><small>Registro de duelista</small><h2>Qual é seu nome?</h2><form><input required maxlength=16 placeholder="Seu nome" autocomplete=off aria-label="Nome"><button class=gold>'+(save?'Substituir progresso':'Começar')+'</button></form>'+btn('Voltar','home()')+'</section>');const input=ui.querySelector('input')
+input.oninvalid=()=>input.setCustomValidity('Digite o nome do seu duelista.')
+input.oninput=()=>input.setCustomValidity('')
+ui.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ const name=input.value.trim()
+ if(!name){input.setCustomValidity('Digite o nome do seu duelista.');input.reportValidity();return}
+ s={name,seen:[]};go(0)
+}}
 function resume(){save=readSave()||save;s=structuredClone(save);go(s.step)}
 function revisit(){replay=true;s={name:save.name,seen:[]};go(0)}
 const topbar=t=>'<header>'+t+btn('Menu','home()')+'</header>'
-function roster(i){let [pic,name,deck,style,count,code]=[['map',save?esc(save.name):'Protagonista','Mitsurugi','Ritual',14,'52gce1u'],['kael','Kael','X-Saber','Sincro',13,'9w2vq0u'],['selene','Selene','Sky Striker','Link',14,'2gvb2p3']][i];view(pic,topbar('Duelistas &nbsp; 0'+(i+1)+' / 03')+'<article><b>'+name+' • '+deck+'</b><p>'+style+' · Principal 40 · Extra '+count+'</p><small>Neuron &nbsp; '+code+'</small> '+btn('◀','roster('+(i+2)%3+')')+btn('▶','roster('+(i+1)%3+')')+'</article>',i===0?actors(-1,'quiet'):'')}
+function roster(i){let [pic,name,deck,style,count,code]=[['map',save?esc(save.name):'Protagonista','Mitsurugi','Ritual',14,'52gce1u'],['kael','Kael','Sabre-X','Sincro',13,'9w2vq0u'],['selene','Selene','Força Celeste','Link',14,'2gvb2p3']][i];view(pic,topbar('Duelistas &nbsp; 0'+(i+1)+' / 03')+'<article><b>'+name+' • '+deck+'</b><p>'+style+' · Principal 40 · Adicional '+count+'</p><small>Neuron &nbsp; '+code+'</small> '+btn('◀','roster('+(i+2)%3+')')+btn('▶','roster('+(i+1)%3+')')+'</article>',i===0?actors(-1,'quiet'):'')}
 function go(i){
 if(replay&&i===6)return home()
 s.step=i

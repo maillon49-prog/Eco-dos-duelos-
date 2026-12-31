@@ -32,7 +32,7 @@ Super Matador Estelar TY-PHON - Crise Celeste
 2 Daina Mondo
 2 S:P Pequena Cavaleira
 Aegaion, o Castrum Marítimo`,
-'X-Saber':`Sabre-X Airbellum
+'Sabre-X':`Sabre-X Airbellum
 Sabre-X Palomuro
 Sabre-X Pashuul
 3 Sabre-XX Faultroll
@@ -73,7 +73,7 @@ Crocodragão Voraz Arquetis
 Espadalma Soberano Supremo - Chengying
 Comandante Souza, Mestre da Espada
 Sabre-X Gottoms`,
-'Sky Striker':`3 Força Celeste - Ás - Raye
+'Força Celeste':`3 Força Celeste - Ás - Raye
 2 Força Celeste - Ás - Roze
 2 Nibiru, o Ser Primitivo
 Força Celeste - Mecha - Sabre Adil
@@ -114,7 +114,7 @@ const catalog=new Map()
 for(const [deck,list] of Object.entries(decks)){
  let zona='Principal'
  for(const row of list.split('\n')){
-  if(row==='#'){zona='Extra';continue}
+  if(row==='#'){zona='Adicional';continue}
   const name=row.replace(/^\d+ /,'')
   if(!catalog.has(name))catalog.set(name,[])
   catalog.get(name).push({deck,zona,qtd:Number(row[0])||1})

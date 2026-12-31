@@ -31,6 +31,6 @@ picker.onchange=async()=>{
   if(saved)group.value="Todas"
   render()
   note.textContent=chosen.size?saved+' fotos salvas. '+failed+' não salvas. '+Object.values(labels).filter(n=>!art.has(n)).length+' cartas ainda sem foto.':'Não encontrei imagens com códigos dos três decks.'
- }catch(e){note.textContent='Não consegui ler o ZIP. '+e.message}
+ }catch(e){note.textContent='Não consegui ler o ZIP. '+(/^(ZIP acima|Divida as imagens)/.test(e.message)?e.message:'Confira se o arquivo está completo e tente novamente.')}
  finally{picker.value='';picker.disabled=false}
 }

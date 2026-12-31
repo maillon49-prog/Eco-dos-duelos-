@@ -12,7 +12,7 @@ function leave(){
 try{$('#me').textContent=JSON.parse(localStorage.aion1).name}catch{}
 const rules={startingLP:8000,startingDrawCount:5,drawCountPerTurn:1}
 const query=(controller,location)=>lib.duelQueryLocation(h,{controller,location,flags:0x303})
-const token={27204312:'Ficha Primitiva',52340445:'Ficha Força Celeste'}
+const token={27204312:'Ficha de Ser Primitivo',52340445:'Ficha de Força Celeste - Ás'}
 const imageId=id=>({18144506:18144507,19230407:19230408}[id]||id)
 const name=id=>labels[imageId(id)]||token[id]||'Carta oculta'
 const src=id=>art.get(name(id))
@@ -33,7 +33,7 @@ function inspect(id){
  if(!c)return
  focus=id
  $('#title').textContent=name(id)
- $('#stats').textContent=c.type&1?((c.type&0x4000000?'LINK ':c.type&0x800000?'Classe ':'★ ')+c.level+'   ATK '+c.attack+(c.type&0x4000000?'':'   DEF '+c.defense)):c.type&2?'Magia':'Armadilha'
+ $('#stats').textContent=c.type&1?((c.type&0x4000000?'Link ':c.type&0x800000?'Classe ':'★ ')+c.level+'   ATK '+c.attack+(c.type&0x4000000?'':'   DEF '+c.defense)):c.type&2?'Magia':'Armadilha'
  $('#effect').textContent=c.desc
  $('#info').scrollTop=0
  $('#photo').hidden=!src(id)
@@ -49,7 +49,10 @@ $('#zoom').onclick=()=>{
  if(!src(focus))return
  const pic=new Image()
  pic.src=src(focus);pic.onclick=()=>$('dialog').close()
- popup().append(pic)
+ const text=document.createElement('p')
+ text.textContent=name(focus)+'\n'+cards[focus].desc
+ pic.style.maxHeight='54dvh'
+ popup().append(pic,text)
 }
 $('#menu').onclick=()=>{
  const box=popup()
@@ -118,7 +121,7 @@ function decision(title,buttons,final=false){
  if(!final)button(tray,'Ver mesa',viewTable,'peek')
 }
 function enablePhases(){
- const codes={'Batalha ▶':'BP','Principal 2':'MP2','Encerrar turno':'EP'}
+ const codes={'Batalha ▶':'Bat','Principal 2':'P2','Encerrar turno':'Fim'}
  const phases=[...document.querySelectorAll('#phases b')]
  for(const b of moves.children){
   const phase=phases.find(el=>el.textContent===codes[b.textContent])
@@ -292,7 +295,7 @@ function pile(row,p,loc,label,count){
    entries.push({c,enabled,caption:enabled?'Disponível':label})
   })
   entries.reverse().sort((a,b)=>Number(b.enabled)-Number(a.enabled))
-  const foot=strip(({64:'Extra Deck',16:'Cemitério',32:'Banidas'})[loc],entries,({c},card)=>{
+  const foot=strip(({64:'Deck Adicional',16:'Cemitério',32:'Banidas'})[loc],entries,({c},card)=>{
    for(const e of entries)e.el.classList.toggle('chosen',card===e.el)
    menuFor(card,c)
   })
@@ -341,12 +344,14 @@ function render(){
  const bar=$('#phases')
  bar.replaceChildren()
  const mine=query(0,4),theirs=query(1,4)
- for(const [n,text] of ['DP','SP','MP1','BP','MP2','EP'].entries()){
+ for(const [n,text] of ['Com','Apo','P1','Bat','P2','Fim'].entries()){
   if(n===1||n===5){
    const i=n===1?5:6
    tile(bar,mine[i]||theirs[11-i],mine[i]?0:1,4,mine[i]?i:11-i)
   }
   const item=document.createElement('b')
+  item.title=['Fase de Compra','Fase de Apoio','Fase Principal 1','Fase de Batalha','Fase Principal 2','Fase Final'][n]
+  item.setAttribute('aria-label',item.title)
   item.textContent=text
   if([1,2,4,248,256,512][n]&phase)item.className='active'
   bar.append(item)
@@ -415,7 +420,12 @@ function finish(str){
  button(moves,'Voltar',leave)
  decision(str,[...moves.children],true)
 }
-function fail(e){console.error(e);finish('Duelo interrompido · '+e.message)}
+class DuelError extends Error {}
+function fail(e){
+ console.error(e)
+ const reason=e instanceof DuelError?e.message:'Não foi possível processar a partida. Confira a conexão e tente novamente.'
+ finish('Duelo interrompido · '+reason)
+}
 function describe(d){
  if(!d)return ''
  return cards[Number(d>>20n)]?.opts[Number(d&0xfffffn)]||''
@@ -461,8 +471,8 @@ function announce(m){
  }
  case M.CHAIN_END:effects.length=0;resolving=0;break
  case M.ATTACK:note(names[actor]+(m.target?' atacou':' · Ataque direto'));break
- case M.DAMAGE:note(names[m.player]+' −'+m.amount+' LP');break
- case M.RECOVER:note(names[m.player]+' +'+m.amount+' LP');break
+ case M.DAMAGE:note(names[m.player]+' −'+m.amount+' PV');break
+ case M.RECOVER:note(names[m.player]+' +'+m.amount+' PV');break
  }
 }
 function choose(m){
@@ -513,7 +523,7 @@ function choose(m){
   break
  case M.SELECT_OPTION:case M.ANNOUNCE_NUMBER:
   const potChoice=m.type===M.SELECT_OPTION&&m.options.some(d=>Number(d>>20n)===POT)
-  prompt=potChoice?'Pote da Extravagância · Banir aleatoriamente do Extra Deck, com a face para baixo':'Escolha uma opção'
+  prompt=potChoice?'Pote da Extravagância · Banir aleatoriamente do Deck Adicional, com a face para baixo':'Escolha uma opção'
   m.options.forEach((d,index)=>{
    let label=m.type===M.ANNOUNCE_NUMBER?String(d):describe(d)||'Opção '+(index+1)
    if(potChoice)label+=Number(d&0xfffffn)===0?' → comprar 1':' → comprar 2'
@@ -603,9 +613,9 @@ function choose(m){
   let count=m.count
   return {type,counters:m.cards.map(c=>{const n=Math.min(c.count,count);count-=n;return n})}
  }
- default:throw Error('Solicitação '+M[m.type]+' ('+m.type+')')
+ default:throw new DuelError('O jogo ainda não aceita essa ação (código '+m.type+')')
  }
- if(!options.length)throw Error('Sem opções para '+M[m.type])
+ if(!options.length)throw new DuelError('Nenhuma jogada disponível para esta ação (código '+m.type+')')
  if(ai){
   const best=options.sort((a,b)=>b.score-a.score)[attempts%options.length]
   if(best.c&&[M.SELECT_IDLECMD,M.SELECT_CHAIN,M.SELECT_BATTLECMD].includes(m.type)&&best.score>=20)used.add(best.c.code)
@@ -667,28 +677,28 @@ function advance(){
   }
   if(retry){
    console.warn('retry',waiting)
-   if(++attempts>12)throw Error('Resposta recusada pelo motor')
+   if(++attempts>12)throw new DuelError('Resposta recusada pelo motor')
   }else{waiting=messages.at(-1);attempts=0}
   render()
   const reply=choose(waiting)
   if(!reply)return
-  if(waiting.player===1&&++steps>180)throw Error('Limite de ações de '+rival)
+  if(waiting.player===1&&++steps>180)throw new DuelError('Limite de ações de '+rival)
   if(waiting.player===1&&[M.SELECT_IDLECMD,M.SELECT_BATTLECMD].includes(waiting.type)){
    setTimeout(()=>respond(reply),420);return
   }
   lib.duelSetResponse(h,reply)
  }
- throw Error('Limite de processamento')
+ throw new DuelError('Limite de processamento')
 }
 try{
  await loaded
- const data=await (await fetch('./rules.json')).json()
+ const data=await (await fetch('./rules.json?v=8')).json()
  cards=data.cards
  for(const c of Object.values(cards))c.race=BigInt(c.race)
  lib=await createCore({sync:true})
  h=lib.createDuel({flags:OcgDuelMode.MODE_MR5,seed:Array.from(crypto.getRandomValues(new BigUint64Array(4))),team1:rules,team2:rules,
  cardReader:code=>cards[code]||null,scriptReader:file=>data.scripts[file]??null,errorHandler:console.warn})
- if(!h)throw Error('Falha ao criar duelo')
+ if(!h)throw new DuelError('Falha ao criar duelo')
  for(const file of ['constant.lua','utility.lua'])lib.loadScript(h,file,data.scripts[file])
  for(const [team,deck] of ['Mitsurugi',sky?'Sky-Striker':'X-Saber'].entries()){
   for(const [extra,list] of data.decks[deck].entries()){

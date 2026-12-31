@@ -15,7 +15,7 @@ with sync_playwright() as api:
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.set_default_timeout(6000)
     page.add_init_script('Math.random=()=>0;const timer=window.setTimeout;window.setTimeout=(fn,ms)=>timer(fn,1)')
-    page.route('**/rules.json',lambda r:r.fulfill(json=data))
+    page.route('**/rules.json*',lambda r:r.fulfill(json=data))
     data['decks']['Mitsurugi'][0][-5:] = [upstart, saji, imperm, pot, pot]
 
     def hand(label):
