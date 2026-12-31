@@ -52,25 +52,126 @@ $('#menu').onclick=()=>{
  p.textContent=['Histórico do duelo',...log.slice().reverse()].join('\n')
  box.append(p)
 }
-function selectCard(id){
- inspect(id)
- if(![M.SELECT_IDLECMD,M.SELECT_BATTLECMD,M.SELECT_CHAIN].includes(waiting?.type))return
- const buttons=[...moves.children]
- const active=buttons.some(b=>b.dataset.code==id&&b.classList.contains('match'))
- const matches=buttons.filter(b=>id&&b.dataset.code==id)
- for(const b of buttons){
-  const match=matches.includes(b)
-  b.classList.toggle('match',match&&!active)
-  b.hidden=!active&&matches.length>0&&!match&&!b.classList.contains('reset')
- }
- const reset=moves.querySelector('.reset')
- if(reset)reset.hidden=active||!matches.length
- moves.scrollLeft=moves.scrollTop=0
+// The same passcode can be in multiple zones or copies. Commands belong to a slot.
+const address=c=>[c.controller,c.location,c.sequence].join('-')
+const slot=c=>document.querySelector('[data-slot="'+address(c)+'"]')
+const commands=()=>[...moves.children].filter(b=>b.card)
+const actions=c=>commands().filter(b=>address(b.card)===address(c))
+const tray=document.createElement('div'),bubble=document.createElement('div')
+tray.id='tray';bubble.id='bubble'
+$('main').append(tray)
+document.body.append(bubble)
+function clearPanels(){
+ bubble.replaceChildren()
+ tray.replaceChildren()
 }
-function tile(row,c,hidden=false){
+document.addEventListener('pointerdown',e=>{
+ if(!bubble.contains(e.target))bubble.replaceChildren()
+})
+window.addEventListener('resize',()=>bubble.replaceChildren())
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('dialog').open)clearPanels()
+})
+function markAvailable(){
+ for(const b of commands()){
+  const c=b.card
+  const el=slot(c)||$('[data-pile="'+c.controller+'-'+c.location+'"]')
+  if(!el)continue
+  el.classList.add('ready')
+  if(/^Atacar/.test(b.textContent))el.classList.add('strike')
+  else if(/^Ativar/.test(b.textContent)||waiting.type===M.SELECT_EFFECTYN)el.classList.add('effect')
+ }
+}
+function menuFor(el,c){
+ bubble.replaceChildren()
+ if(c.code)inspect(c.code)
+ const list=actions(c)
+ if(!list.length)return
+ if(tray.children.length&&el.closest('#tray')===null)tray.replaceChildren()
+ const title=document.createElement('strong')
+ title.textContent=name(c.code)
+ bubble.append(title)
+ for(const b of list){
+  const text=b.textContent.replace(' · '+name(c.code),'').replace(/^Especial/,'Invocação-Especial')
+  button(bubble,text,()=>b.click(),'action')
+ }
+ if(src(c.code))button(bubble,'Ver detalhes',()=>{bubble.replaceChildren();$('#zoom').click()})
+ button(bubble,'Fechar',()=>bubble.replaceChildren(),'cancel')
+ const r=el.getBoundingClientRect()
+ const x=r.left+r.width/2-bubble.offsetWidth/2
+ const y=r.top-bubble.offsetHeight-6
+ bubble.style.left=Math.max(5,Math.min(x,innerWidth-bubble.offsetWidth-5))+'px'
+ bubble.style.top=Math.max(5,y>4?y:Math.min(r.bottom+5,innerHeight-bubble.offsetHeight-5))+'px'
+}
+function strip(title,entries,select){
+ clearPanels()
+ const top=document.createElement('div'),row=document.createElement('div'),foot=document.createElement('div')
+ top.className='trayTitle';row.className='strip';foot.className='trayFoot'
+ const heading=document.createElement('strong')
+ heading.textContent=title+'  ·  '+entries.length
+ top.append(heading)
+ button(top,'Ver campo ×',clearPanels)
+ tray.append(top,row,foot)
+ for(const entry of entries){
+  const {c,caption,enabled}=entry
+  const el=button(row,'',()=>{if(c.code)inspect(c.code);select(entry,el)},'candidate')
+  el.title=name(c.code)
+  if(enabled)el.classList.add('ready')
+  const img=new Image()
+  if(src(c.code))img.src=src(c.code)
+  else img.className='veiled'
+  img.alt=name(c.code)
+  const text=document.createElement('span'),stats=document.createElement('small'),zone=document.createElement('small')
+  text.textContent=name(c.code)
+  zone.textContent=caption
+  const v=cards[c.code]
+  stats.textContent=!v?'?':v.type&1?(v.type&0x4000000?'L':v.type&0x800000?'◆':'★')+v.level+'  '+v.attack+(v.type&0x4000000?'':' / '+v.defense):v.type&2?'Magia':'Armadilha'
+  el.append(zone,img,text,stats)
+  entry.el=el
+ }
+ return foot
+}
+function selection(title,items,multi,autoOpen=true){
+ const entries=items.map(b=>{
+  const c=b.card
+  const zone=({1:'Deck',2:'Mão',4:'Monstro',8:'Magia',16:'Cemitério',32:'Banida',64:'Extra'})[c.location]||'Carta'
+  const index=[2,4,8].includes(c.location)?' '+(c.sequence+1):''
+  return {b,c,caption:(c.controller?'Rival · ':'')+zone+index+(b.textContent.startsWith('Remover ')?' −':'')}
+ })
+ const controls=[...moves.children].filter(b=>!b.card)
+ const reopen=button(moves,'▤ Lista de cartas',open,'reopen')
+ function open(){
+  let selected
+  const foot=strip(title,entries,({b},el)=>{
+   if(multi){
+    b.click()
+    sync()
+   }else{
+    selected=b
+    for(const item of entries)item.el.classList.toggle('chosen',item.el===el)
+    ok.disabled=false
+    ok.textContent=b.textContent.startsWith('Remover ')?'Remover':'Confirmar'
+   }
+  })
+  const confirm=multi?controls[0]:null
+  const sync=()=>{
+   for(const item of entries)item.el.classList.toggle('chosen',item.b.classList.contains('match'))
+   ok.disabled=confirm.disabled;ok.textContent=confirm.textContent
+  }
+  for(const b of controls)if(b!==confirm)button(foot,b.textContent,()=>b.click())
+  const ok=button(foot,'Confirmar',()=>{(confirm||selected)?.click()},'gold')
+  ok.disabled=true
+  if(multi)sync()
+ }
+ moves.prepend(reopen)
+ if(autoOpen)open()
+}
+function tile(row,c,p,location,sequence){
+ const hidden=p&&c?.position&10
  const id=hidden?0:c?.code
- const el=button(row,'',()=>{if(id)selectCard(id)},'slot')
- if(!c){el.disabled=true;return}
+ const el=button(row,'',()=>menuFor(el,{code:id,controller:p,location,sequence}),'slot')
+ el.dataset.slot=address({controller:p,location,sequence})
+ if(!c){el.disabled=true;return el}
  el.title=name(id)
  if(!id)el.classList.add('back')
  else if(src(id)){
@@ -82,15 +183,25 @@ function tile(row,c,hidden=false){
 }
 function pile(row,p,loc,label,count){
  const el=button(row,label+' '+count,()=>{
-  const box=popup()
-  for(const c of query(p,loc).reverse()){
-   if(!c||p&&(c.position&10))continue
-   button(box,name(c.code),()=>{inspect(c.code);$('dialog').close()})
-  }
+  const entries=[]
+  query(p,loc).forEach((item,sequence)=>{
+   if(!item||p&&(item.position&10))return
+   const c={code:item.code,controller:p,location:loc,sequence}
+   const enabled=actions(c).length>0
+   entries.push({c,enabled,caption:enabled?'Disponível':label})
+  })
+  entries.reverse().sort((a,b)=>Number(b.enabled)-Number(a.enabled))
+  const foot=strip(({64:'Extra Deck',16:'Cemitério',32:'Banidas'})[loc],entries,({c},card)=>{
+   for(const e of entries)e.el.classList.toggle('chosen',card===e.el)
+   menuFor(card,c)
+  })
+  foot.textContent=entries.some(e=>e.enabled)?'Toque em uma carta iluminada para jogar':'Toque em uma carta para ler o efeito'
  },'pile')
+ el.dataset.pile=p+'-'+loc
  el.disabled=!count||loc===1||p&&loc===64
 }
 function render(){
+ clearPanels()
  const f=lib.duelQueryField(h)
  $('#turn').textContent='T'+turn+' · '+names[actor]
  $('#myLP').textContent=f.players[0].lp
@@ -106,12 +217,12 @@ function render(){
    row.append(extra)
    if(magic)pile(extra,p,64,'Extra',q.extra_size)
    else{
-    tile(extra,spells[5],p&&spells[5]?.position&10)
+    tile(extra,spells[5],p,8,5)
     pile(extra,p,32,'Ban.',query(p,32).length)
    }
    for(let i=0;i<5;i++){
     const c=(magic?spells:monsters)[i],hidden=p&&c?.position&10
-    const el=tile(row,c,hidden)
+    const el=tile(row,c,p,magic?8:4,i)
     if(c&&!magic&&!hidden){
      const stat=document.createElement('small')
      stat.textContent=c.attack+'/'+(cards[c.code]?.type&0x4000000?'L':c.defense)
@@ -132,7 +243,7 @@ function render(){
  for(const [n,text] of ['DP','SP','MP1','BP','MP2','EP'].entries()){
   if(n===1||n===5){
    const i=n===1?5:6
-   tile(bar,mine[i]||theirs[11-i])
+   tile(bar,mine[i]||theirs[11-i],mine[i]?0:1,4,mine[i]?i:11-i)
   }
   const item=document.createElement('b')
   item.textContent=text
@@ -141,10 +252,55 @@ function render(){
  }
  const hand=$('#hand')
  hand.replaceChildren()
- for(const c of query(0,2)){
+ for(const [i,c] of query(0,2).entries()){
   if(!focus)inspect(c.code)
-  tile(hand,{code:c.code})
+  tile(hand,{code:c.code},0,2,i)
  }
+}
+// FX
+// Draw from the actual monster slot to the selected target, or to LP on direct attacks.
+function attackFX(m){
+ const from=slot(m.card),to=m.target?slot(m.target):$(m.card.controller?'#myLP':'#theirLP')
+ if(!from||!to)return flash(log.at(-1))
+ const center=el=>{
+  const r=el.getBoundingClientRect()
+  return [r.left+r.width/2,r.top+r.height/2]
+ }
+ const [x,y]=center(from),[tx,ty]=center(to)
+ const distance=Math.hypot(tx-x,ty-y),angle=Math.atan2(ty-y,tx-x)
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const tint=m.card.controller?'#ff4168':'#31dfff'
+ const layer=document.createElement('div')
+ layer.id='attackFX'
+ layer.style.setProperty('--beam',tint)
+ document.body.append(layer)
+ const piece=(kind,px,py)=>{
+  const el=document.createElement('i')
+  el.className=kind
+  el.style.left=px+'px';el.style.top=py+'px'
+  layer.append(el)
+  return el
+ }
+ const ring=(px,py,delay)=>{
+  const el=piece('ring',px,py)
+  el.animate([{opacity:1,transform:'scale(.1)'},{opacity:0,transform:'scale(1.3)'}],{duration:360,delay,fill:'forwards',easing:'ease-out'})
+ }
+ if(!reduced){
+  ring(x,y,0)
+  const ray=piece('ray',x,y)
+  ray.style.width=distance+'px'
+  ray.style.rotate=angle+'rad'
+  ray.animate([{transform:'scaleX(0)',opacity:0},{transform:'scaleX(1)',opacity:1,offset:.6},{transform:'scaleX(1) scaleY(.15)',opacity:0}],{delay:90,duration:540,fill:'both',easing:'ease-in-out'})
+  for(let i=0;i<16;i++){
+   const a=i*Math.PI/8,d=38+i%4*11
+   const spark=piece('spark',tx,ty)
+   spark.style.rotate=a+'rad'
+   spark.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX('+d+'px) scaleX(.1)',opacity:0}],{delay:360,duration:310+i%3*48,easing:'ease-out',fill:'forwards'})
+  }
+  ring(tx,ty,365)
+ }
+ to.animate([{filter:'brightness(1)'},{filter:'brightness(3) drop-shadow(0 0 9px '+tint+')'},{filter:'brightness(1)'}],{duration:330,delay:reduced?0:380})
+ setTimeout(()=>layer.remove(),820)
 }
 function flash(str){
  const banner=$('#banner')
@@ -302,8 +458,11 @@ function choose(m){
     else if(!m.max||picked.size<m.max)picked.add(i)
     el.classList.toggle('match',picked.has(i));update()
    })
+   el.card=c
   })
   $('#notice').textContent=prompt+(sum?' · Soma '+m.amount:' · '+m.min+' a '+m.max)
+  markAvailable()
+  selection($('#notice').textContent,commands(),true)
   return
  }
  case M.SORT_CHAIN:case M.SORT_CARD:return {type:R.SORT_CARD,order:null}
@@ -322,7 +481,6 @@ function choose(m){
  $('#notice').textContent=(attempts?'Escolha inválida, tente outra · ':'')+prompt+'  |  '+log.at(-1)
  if([M.SELECT_IDLECMD,M.SELECT_BATTLECMD,M.SELECT_CHAIN].includes(m.type)){
   options.sort((a,b)=>Number(!!a.c)-Number(!!b.c))
-  button(moves,'‹ Todas',()=>selectCard(null),'reset').hidden=true
  }
  moves.scrollLeft=moves.scrollTop=0
  for(const {text,data,c} of options){
@@ -330,6 +488,7 @@ function choose(m){
    if(c?.code)inspect(c.code)
    respond(data)
   },c?'choice':'next')
+  if(c?.location)el.card=c
   if(c?.code){
    el.dataset.code=c.code
    if(src(c.code)){
@@ -339,8 +498,23 @@ function choose(m){
    }
   }
  }
+ markAvailable()
+ if([M.SELECT_CARD,M.SELECT_TRIBUTE,M.SELECT_UNSELECT_CARD].includes(m.type)&&commands().length){
+  selection(prompt,commands(),false)
+ }
+ if(m.type===M.SELECT_CHAIN&&commands().length){
+  selection(prompt,commands(),false,false)
+ }
+ if(m.type===M.SELECT_IDLECMD){
+  const extra=commands().filter(b=>b.card.location===64)
+  if(extra.length){
+   const shortcut=button(moves,'✦ Extra Deck',()=>$('[data-pile="0-64"]').click(),'gold')
+   moves.prepend(shortcut)
+  }
+ }
 }
 function respond(data){
+ clearPanels()
  try{moves.replaceChildren();lib.duelSetResponse(h,data);advance()}catch(e){fail(e)}
 }
 function advance(){
@@ -358,7 +532,9 @@ function advance(){
   if(status!==1&&!retry){
    if(messages.some(m=>[M.CHAINING,M.CHAIN_SOLVING,M.SUMMONING,M.SPSUMMONING,M.ATTACK,M.DAMAGE].includes(m.type))){
     render()
-    flash(log.at(-1))
+    const attack=messages.find(m=>m.type===M.ATTACK)
+    if(attack)attackFX(attack)
+    else flash(log.at(-1))
     setTimeout(()=>{try{advance()}catch(e){fail(e)}},800)
     return
    }

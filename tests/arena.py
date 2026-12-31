@@ -22,10 +22,6 @@ with sync_playwright() as api:
     page.get_by_text('Duelar com Kael', exact=False).first.click()
     expect(page.locator('#hand img')).to_have_count(5)
     expect(page.locator('#myLP')).to_have_text('8000')
-    page.locator('#hand img').first.tap()
-    if page.locator('nav .match').count():
-        page.locator('nav .reset').click()
-
     def pick(label):
         page.locator('nav button:visible').filter(has_text=label).first.click()
 
@@ -34,7 +30,9 @@ with sync_playwright() as api:
     data['decks']['Mitsurugi'][0][-5:] = [12580477, 40543231, 18176525, 14558127, 95492061]
     data['decks']['X-Saber'][0][-5:] = [90508760] * 4 + [14558127]
     page.goto(base + 'duelo/')
-    pick('Invocar · Manju')
+    page.locator('#hand .ready img[alt*=Manju]').tap()
+    expect(page.locator('#bubble .action')).to_have_count(2)
+    page.locator('#bubble .action').filter(has_text='Invocar').tap()
     pick('Monstro 3')
     pick('Sim')
     expect(page.locator('#notice')).to_contain_text('Resolução 1')
@@ -48,13 +46,33 @@ with sync_playwright() as api:
     data['decks']['X-Saber'][0][-5:] = [90508760] * 5
     page.set_viewport_size({'width': 375, 'height': 740})
     page.goto(base + 'duelo/')
-    for action in ['Ativar · Ritual', 'Magia/Armadilha 3', 'do Deck', 'Futsu', 'Ame no',
-                   'Confirmar', 'Monstro 3', 'Ataque', 'Sim', 'Aramasa']:
-        pick(action)
+    def choose_card(label):
+        page.locator('.candidate').filter(has_text=label).first.tap()
+        page.locator('.trayFoot .gold').tap()
+
+    page.locator('#hand .effect img[alt*="Ritual de Mitsurugi"]').tap()
+    page.locator('#bubble .action').filter(has_text='Ativar').tap()
+    pick('Magia/Armadilha 3')
+    pick('do Deck')
+    choose_card('Futsu')
+    expect(page.locator('.trayFoot .gold')).to_be_disabled()
+    choose_card('Ame no')
+    pick('Monstro 3')
+    pick('Ataque')
+    pick('Sim')
+    choose_card('Aramasa')
     expect(page.locator('#player img[alt*="Futsu"]')).to_have_count(1)
     expect(page.locator('#hand img[alt*="Aramasa"]')).to_have_count(2)
+    pick('Invocar · Mitsurugi no Mikoto, Aramasa')
+    pick('Monstro 2')
+    pick('Não')
+    page.locator('[data-pile="0-64"].ready').tap()
+    page.locator('.candidate.ready').first.tap()
+    expect(page.locator('#bubble .action').first).to_have_text('Invocação-Especial')
+    page.locator('#bubble .cancel').tap()
+    page.locator('.trayTitle button').tap()
     pick('Encerrar turno')
     expect(page.locator('#turn')).to_contain_text('T2')
     assert not errors, errors
-    print('OK: album, hand, summon, chain, ritual, search, turn')
+    print('OK: album, hand, summon, chain, ritual, search, extra deck, turn')
     browser.close()
