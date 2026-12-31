@@ -1,0 +1,14 @@
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Aion • Arena</title>
+<style>
+*{box-sizing:border-box}body{background:linear-gradient(#030c1bee,#122139f5),url(../city.webp) center/cover fixed;color:white;font:15px system-ui;margin:auto;max-width:920px;padding:12px}
+a{color:#9deaff}nav,header,.line,.moves{display:flex;align-items:center;gap:8px;justify-content:space-between}header{padding:6px 10px;background:#530e29;border-left:4px solid #ff5089}header.me{background:#073e70;border-color:#50dfff}
+button{background:#173858;color:white;border:1px solid #7799c3;border-radius:7px;padding:10px;cursor:pointer;font:bold 14px system-ui}button:hover,button:focus-visible,.active{background:#ffcf6f;color:#142739}
+.line{justify-content:center;background:linear-gradient(#81304d88,#101c3999);padding:6px;gap:4px}.line.you{background:linear-gradient(#101c3999,#045a9caa)}
+.card{width:min(18%,106px);height:clamp(78px,15vh,144px);display:grid;align-content:center;text-align:center;position:relative;border-radius:6px;border:1px solid #aee7ff66;font-size:clamp(11px,2.6vw,14px);overflow-wrap:anywhere;background:#10233ccc}
+.card img{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}.card small{position:relative;background:#090f29cf;color:#ffe3a4;font-weight:bold;align-self:end}.card:has(img){align-content:end}
+.moves{flex-wrap:wrap;justify-content:center}#log{background:#041024;margin:8px 0;padding:9px;text-align:center;color:#bbe6ff}p{color:#bed3e8}h2{margin:10px 0}#field{margin-top:10px}details{margin:15px 0;font-size:14px;color:#aac2db}strong{color:#ffd789}nav{font-size:13px}#hand{font-size:14px} @media(max-height:490px){.card{height:62px}.line{padding:2px}header{padding:2px}body{padding:5px}#hand,#log{margin:4px 0}button{padding:6px}}
+.thumb{height:60px;vertical-align:middle}.thumb:active{position:fixed;height:65vh;max-width:90vw;inset:0;margin:auto;z-index:2}</style>
+<nav><a href="../">‹ Menu</a><strong>ARENA • OCGCore</strong><a href="../cartas/">Importar ZIP</a></nav>
+<div id=field></div><div id=log aria-live=polite>Carregando motor…</div><div id=hand></div><div class=moves></div>
+<details open><summary>Regras de treino</summary><p>4000 LP, 3 cartas iniciais, 13 por jogador. Cada lado recebe 3 cópias de 4 monstros e uma carta de destaque (Raigeki para você, Boggart para Kael). Neste exercício os monstros usam apenas ATK e DEF. Raigeki destrói os monstros do outro lado. As fases de compra e espera e a escolha de zonas são automáticas. Sem Extra Deck ou correntes opcionais.</p></details><small><a href="https://github.com/n1xx1/ocgcore-wasm">ocgcore-wasm 0.1.7</a> · <a href="https://github.com/edo9300/ygopro-core">Fonte do motor</a> · <a href="vendor/CORE-LICENSE">AGPL</a></small>
+<script src="../arena.js"></script><script src="../ydk/ids.js"></script><script type=module src="play.js"></script></html>
