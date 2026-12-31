@@ -14,7 +14,7 @@ As 105 imagens enviadas para este projeto ficam em `pics/`. As substituições o
 
 ## Executar localmente
 
-Execute `python3 -m http.server 8000 --bind 127.0.0.1` na raiz e abra http://127.0.0.1:8000/. O teste em `tests/arena.py` usa Python com Playwright e Chromium.
+Execute `python3 -m http.server 8000 --bind 127.0.0.1` na raiz e abra http://127.0.0.1:8000/. Os testes em `tests/arena.py` e `tests/positions.py` usam Python com Playwright e Chromium.
 
 ### Componentes e fontes
 

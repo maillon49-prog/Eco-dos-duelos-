@@ -11,7 +11,9 @@ const token={27204312:'Ficha Primitiva',52340445:'Ficha Força Celeste'}
 const imageId=id=>({18144506:18144507,19230407:19230408}[id]||id)
 const name=id=>labels[imageId(id)]||token[id]||'Carta oculta'
 const src=id=>art.get(name(id))
-const log=[],used=new Set(),chains=[]
+const log=[],used=new Set(),chains=[],effects=[]
+const POT=49238328
+let resolving=0
 let cards,lib,h,actor=0,turn=0,phase=0,focus,waiting,attempts=0,hint='',steps=0
 // Command handles stay off the board. The current prompt and the cards share them.
 const moves=document.createElement('div')
@@ -208,7 +210,7 @@ function strip(title,entries,select){
   if(enabled)el.classList.add('ready')
   const img=new Image()
   if(src(c.code))img.src=src(c.code)
-  else img.className='veiled'
+  else {img.src='verso.webp';img.className='veiled'}
   img.alt=name(c.code)
   const text=document.createElement('span'),stats=document.createElement('small'),zone=document.createElement('small')
   text.textContent=name(c.code)
@@ -254,18 +256,19 @@ function selection(title,items,multi){
  open()
 }
 function tile(row,c,p,location,sequence){
- const hidden=p&&c?.position&10
- const id=hidden?0:c?.code
+ // OCGCore also uses position masks 5 and 10 for spells. Only monsters rotate.
+ const down=Boolean(c?.position&10)
+ const id=p&&down?0:c?.code
  const el=button(row,'',()=>menuFor(el,{code:id,controller:p,location,sequence}),'slot')
  el.dataset.slot=address({controller:p,location,sequence})
  if(!c){el.disabled=true;return el}
  el.title=name(id)
- if(!id)el.classList.add('back')
+ if(down||!id)el.classList.add('back')
  else if(src(id)){
   const img=new Image()
   img.alt=name(id);img.src=src(id);el.append(img)
  }else el.textContent='Ficha'
- if(c.position&12)el.classList.add('def')
+ if(location===4&&(c.position===4||c.position===8))el.classList.add('def')
  return el
 }
 function pile(row,p,loc,label,count){
@@ -311,7 +314,7 @@ function render(){
     pile(extra,p,32,'Ban.',query(p,32).length)
    }
    for(let i=0;i<5;i++){
-    const c=(magic?spells:monsters)[i],hidden=p&&c?.position&10
+    const c=(magic?spells:monsters)[i],hidden=c?.position&10
     const el=tile(row,c,p,magic?8:4,i)
     if(c&&!magic&&!hidden){
      const stat=document.createElement('small')
@@ -392,10 +395,10 @@ function attackFX(m){
  to.animate([{filter:'brightness(1)'},{filter:'brightness(3) drop-shadow(0 0 9px '+tint+')'},{filter:'brightness(1)'}],{duration:330,delay:reduced?0:380})
  setTimeout(()=>layer.remove(),820)
 }
-function flash(str){
+function flash(str,duration=780){
  const banner=$('#banner')
  banner.textContent=str
- banner.animate([{opacity:0,transform:'scale(.88)'},{opacity:1,offset:.16},{opacity:1,offset:.84},{opacity:0}],{duration:780})
+ banner.animate([{opacity:0,transform:'scale(.88)'},{opacity:1,offset:.16},{opacity:1,offset:.84},{opacity:0}],{duration})
 }
 function note(str){log.push(str);$('#notice').textContent=str}
 function finish(str){
@@ -418,10 +421,37 @@ function announce(m){
   inspect(m.code);note('Invocação · '+name(m.code));break
  case M.CHAINING:
   chains[m.chain_size]=name(m.code);inspect(m.code)
+  effects[m.chain_size]={code:m.code,player:m.controller,banished:0,drawn:0,negated:false}
   note('Corrente '+m.chain_size+' · '+name(m.code));break
- case M.CHAIN_SOLVING:note('Resolvendo elo '+m.chain_size+' · '+chains[m.chain_size]);break
- case M.CHAIN_SOLVED:note('Resolução '+m.chain_size+' · '+chains[m.chain_size]);break
- case M.CHAIN_NEGATED:note('Elo '+m.chain_size+' negado');break
+ case M.MOVE:{
+  const effect=effects.at(-1)
+  if(effect?.code===POT&&m.from.location===64&&m.to.location===32&&
+     m.to.position&10&&m.reason&128&&m.from.controller===effect.player)effect.banished++
+  break
+ }
+ case M.CHAIN_SOLVING:
+  resolving=m.chain_size
+  note('Resolvendo elo '+resolving+' · '+chains[resolving]);break
+ case M.DRAW:{
+  const effect=effects[resolving]
+  if(effect?.player===m.player)effect.drawn+=m.drawn.length
+  if(turn)note(names[m.player]+' comprou '+m.drawn.length+(m.drawn.length===1?' carta':' cartas')+
+    (m.player?'':' · '+m.drawn.map(c=>name(c.code)).join(', ')))
+  break
+ }
+ case M.CHAIN_DISABLED:case M.CHAIN_NEGATED:
+  if(effects[m.chain_size])effects[m.chain_size].negated=true
+  note((m.type===M.CHAIN_DISABLED?'Efeito negado':'Ativação negada')+' · '+chains[m.chain_size]);break
+ case M.CHAIN_SOLVED:{
+  const effect=effects[m.chain_size]
+  let result='Resolução '+m.chain_size+' · '+chains[m.chain_size]
+  if(effect?.negated)result+=' · Efeito negado'
+  if(effect?.code===POT)result+=' · '+effect.banished+' banidas do Extra · '+effect.drawn+(effect.drawn===1?' compra':' compras')
+  note(result)
+  resolving=0
+  break
+ }
+ case M.CHAIN_END:effects.length=0;resolving=0;break
  case M.ATTACK:note(names[actor]+(m.target?' atacou':' · Ataque direto'));break
  case M.DAMAGE:note(names[m.player]+' −'+m.amount+' LP');break
  case M.RECOVER:note(names[m.player]+' +'+m.amount+' LP');break
@@ -474,8 +504,13 @@ function choose(m){
   add('Sim',{yes:true},m,steps<36?1:-1);add('Não',{yes:false})
   break
  case M.SELECT_OPTION:case M.ANNOUNCE_NUMBER:
-  prompt='Escolha uma opção'
-  m.options.forEach((d,index)=>add(m.type===M.ANNOUNCE_NUMBER?String(d):describe(d)||'Opção '+(index+1),m.type===M.SELECT_OPTION?{index}:{value:index}))
+  const potChoice=m.type===M.SELECT_OPTION&&m.options.some(d=>Number(d>>20n)===POT)
+  prompt=potChoice?'Pote da Extravagância · Banir aleatoriamente do Extra Deck, com a face para baixo':'Escolha uma opção'
+  m.options.forEach((d,index)=>{
+   let label=m.type===M.ANNOUNCE_NUMBER?String(d):describe(d)||'Opção '+(index+1)
+   if(potChoice)label+=Number(d&0xfffffn)===0?' → comprar 1':' → comprar 2'
+   add(label,m.type===M.SELECT_OPTION?{index}:{value:index})
+  })
   break
  case M.SELECT_POSITION:
   if(!ai)inspect(m.code)
@@ -611,12 +646,13 @@ function advance(){
   }
   if(status===0)return finish('Fim do duelo')
   if(status!==1&&!retry){
-   if(messages.some(m=>[M.CHAINING,M.CHAIN_SOLVING,M.SUMMONING,M.SPSUMMONING,M.ATTACK,M.DAMAGE].includes(m.type))){
+   const summary=messages.some(m=>m.type===M.CHAIN_SOLVED&&chains[m.chain_size]===name(POT))
+   if(summary||messages.some(m=>[M.CHAIN_DISABLED,M.CHAIN_NEGATED,M.CHAINING,M.CHAIN_SOLVING,M.SUMMONING,M.SPSUMMONING,M.ATTACK,M.DAMAGE].includes(m.type))){
     render()
     const attack=messages.find(m=>m.type===M.ATTACK)
     if(attack)attackFX(attack)
-    else flash(log.at(-1))
-    setTimeout(()=>{try{advance()}catch(e){fail(e)}},800)
+    else flash(log.at(-1),summary?1780:780)
+    setTimeout(()=>{try{advance()}catch(e){fail(e)}},summary?1800:800)
     return
    }
    continue
