@@ -30,11 +30,12 @@ nav img{width:100%;height:100%;display:block}
 <small></small><h1 aria-live="polite"></h1>
 <nav aria-label="Escolher monstro"></nav>
 <button id="mode">Ver ataque</button>
+<button id="pause">Pausar</button>
 </div></main>
 <script type=module>
-import {arts,illustrate} from './arts.js?v=15'
+import {arts,illustrate} from './arts.js?v=16'
 const $=s=>document.querySelector(s)
-let selected,attack=false
+let selected,attack=false,setPause,paused=false
 if(window!==parent)$('header').style.display="none"
 function show(id){
  selected=id
@@ -44,7 +45,9 @@ function show(id){
  $('h1').textContent=name
  $('#stage').replaceChildren()
  $('#stage').style.backgroundImage='url(art/'+id+'.jpg)'
- illustrate($('#stage'),id,attack?1050:2600,attack,true)
+ paused=false
+ $("#pause").textContent="Pausar"
+ setPause=illustrate($("#stage"),id,attack?3200:5100,attack,true)
  for(const button of document.querySelectorAll('nav button'))button.setAttribute('aria-pressed',String(button.dataset.id===id))
  $('#mode').textContent=attack?'Ver invocação':'Ver ataque'
 }
@@ -58,5 +61,6 @@ for(const id of ['19899073','8264361','6983839','65741786']){
  $('nav').append(button)
 }
 $('#mode').onclick=()=>{attack=!attack;show(selected)}
+$("#pause").onclick=()=>{paused=!paused;setPause(paused);$("#pause").textContent=paused?"Retomar":"Pausar"}
 show('19899073')
 </script></body></html>

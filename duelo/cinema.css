@@ -35,5 +35,5 @@
 #duelMotion .gateway{z-index:1;pointer-events:none;background:none}
 .duelistBand.summoner{z-index:2}
 @media(orientation:landscape){.duelistBand img{object-position:50% 17%}.duelistBand.rivalBand img{object-position:50% 13%}}
-.signature{aspect-ratio:1;overflow:hidden;isolation:isolate;mask-image:radial-gradient(ellipse,black 56%,transparent 72%)}
+.signature{z-index:3;aspect-ratio:1;overflow:hidden;isolation:isolate;mask-image:radial-gradient(ellipse,black 65%,transparent 85%)}
 .signature canvas{width:100%;height:100%;display:block}
