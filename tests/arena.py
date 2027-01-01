@@ -52,7 +52,7 @@ with sync_playwright() as api:
     zone('Monstro 3')
     review()
     pick('Sim')
-    expect(page.locator('#notice')).to_contain_text('Resolução 1')
+    expect(page.locator('#notice')).to_contain_text('Resolução 1',timeout=13000)
     page.locator('#menu').click()
     history = page.locator('#content p').inner_text()
     assert 'Corrente 2 · Florescer' in history

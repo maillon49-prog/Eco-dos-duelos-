@@ -84,6 +84,7 @@ function clearPanels(){
  tray.className=''
 }
 function resetPanels(){
+ $('#fieldPick')?.remove()
  clearPanels()
  saved=null
  resume.hidden=true
@@ -235,14 +236,61 @@ function strip(title,entries,select){
  }
  return foot
 }
+// Core responses use indices. Never send the identity of a private target to UI controls.
+function targetForDisplay(c){
+ if(c.controller!==1)return c
+ const l=c.location
+ if(l===2||l===1)return {...c,code:0}
+ if([4,8,32,64].includes(l)){
+  const current=query(1,l)[c.sequence]
+  if(!current||!(current.position&5)||(c.position&10))return {...c,code:0}
+ }
+ return c
+}
+function onField(title,items,controls,multi){
+ if(!items.length||items.some(b=>![4,8].includes(b.card.location)))return false
+ const zones=items.map(b=>slot(b.card))
+ if(zones.some(el=>!el||el.disabled)||new Set(zones).size!==items.length)return false
+ const bar=document.createElement('div')
+ bar.id='fieldPick'
+ const label=document.createElement('strong')
+ label.textContent=title==='Destruir'?'Toque na carta para destruir':title
+ bar.append(label)
+ $('header').append(bar)
+ const buttons=controls.map(b=>button(bar,b.textContent,()=>b.click()))
+ function sync(){
+  controls.forEach((b,i)=>{
+   buttons[i].disabled=b.disabled
+   buttons[i].textContent=b.textContent
+  })
+  items.forEach((b,i)=>{
+   const chosen=b.classList.contains('match')||b.textContent.startsWith('Remover ')
+   zones[i].classList.toggle('marked',chosen)
+   zones[i].setAttribute('aria-pressed',String(chosen))
+  })
+ }
+ zones.forEach((el,i)=>{
+  const b=items[i]
+  el.classList.add('fieldTarget')
+  el.setAttribute('aria-label',b.textContent)
+  el.onclick=()=>{
+   if(!bar.isConnected)return
+   b.click()
+   if(multi)sync()
+  }
+ })
+ sync()
+ return true
+}
 function selection(title,items,multi){
+ const controls=[...moves.children].filter(b=>!b.card)
+ if(onField(title,items,controls,multi))return
  const entries=items.map(b=>{
   const c=b.card
-  const zone=({1:'Deck',2:'Mão',4:'Monstro',8:'Magia',16:'Cemitério',32:'Banida',64:'Extra'})[c.location]||'Carta'
+  const zone=c.location&128?'Matéria Xyz':({1:'Deck',2:'Mão',4:'Monstro',8:'Magia',16:'Cemitério',32:'Banida',64:'Extra'})[c.location]||'Carta'
   const index=[2,4,8].includes(c.location)?' '+(c.sequence+1):''
   return {b,c,caption:(c.controller?'Rival · ':'')+zone+index+(b.textContent.startsWith('Remover ')?' −':'')}
  })
- const controls=[...moves.children].filter(b=>!b.card)
  function open(){
   let selected
   const foot=strip(title,entries,({b},el)=>{
@@ -459,6 +507,7 @@ function announce(m){
  case M.NEW_PHASE:phase=m.phase;break
  case M.HINT:if(m.player===0&&m.hint_type===3)hint=({500:'Oferecer como Tributo',501:'Descartar',502:'Destruir',503:'Banir',504:'Enviar ao Cemitério',505:'Devolver à mão',506:'Adicionar à mão',507:'Devolver ao Deck',508:'Invocar',509:'Invocação-Especial',510:'Baixar',511:'Matéria de Fusão',512:'Matéria Sincro',513:'Matéria Xyz',531:'Tributo',533:'Matéria Link',549:'Alvo do ataque',551:'Escolher alvo'}[Number(m.hint)]||'');break
  case M.SUMMONING:case M.SPSUMMONING:case M.FLIPSUMMONING:
+  if(m.controller===1&&(m.position&10)){note('Invocação · Carta oculta');break}
   inspect(m.code);note('Invocação · '+name(m.code));break
  case M.CHAINING:
   chains[m.chain_size]=name(m.code);inspect(m.code)
@@ -507,6 +556,12 @@ function choose(m){
  let prompt=hint||'Escolha uma carta'
  hint=''
  const location=c=>({1:'Deck',2:'Mão',4:'Campo',8:'M/T',16:'Cemitério',32:'Banida',64:'Extra'}[c.location]||'')+' '+(c.sequence+1)
+ if(!ai&&[M.SELECT_CARD,M.SELECT_TRIBUTE,M.SELECT_SUM,M.SELECT_UNSELECT_CARD].includes(m.type)){
+  m={...m}
+  for(const key of ['selects','select_cards','unselect_cards']){
+   if(m[key])m[key]=m[key].map(targetForDisplay)
+  }
+ }
  const label=c=>name(c.code)+' · '+(c.controller?'Rival · ':'')+(c.location===1?'Deck':location(c))
  const effect=c=>name(c.code)+((m.activates||m.selects||m.chains||[]).some(a=>a!==c&&a.code===c.code&&a.description!==c.description)&&describe(c.description)?' · '+describe(c.description):'')
  switch(m.type){
@@ -619,8 +674,8 @@ function choose(m){
   update()
   if(m.can_cancel)button(moves,'Cancelar',()=>respond({type,indicies:null}))
   m.selects.forEach((c,i)=>{
-   const el=button(moves,label(c)+(sum?' · ★ '+(c.amount&65535):''),()=>{
-    inspect(c.code)
+   const el=button(moves,label(c)+(sum&&c.code?' · ★ '+(c.amount&65535):''),()=>{
+    if(c.code)inspect(c.code)
     if(picked.has(i))picked.delete(i)
     else if(!m.max||picked.size<m.max)picked.add(i)
     el.classList.toggle('match',picked.has(i));update()
