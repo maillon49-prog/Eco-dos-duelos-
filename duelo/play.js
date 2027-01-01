@@ -1,5 +1,5 @@
 import createCore,{OcgDuelMode,OcgMessageType as M,OcgResponseType as R} from './vendor/index.js'
-import {createMotion} from './motion.js?v=10'
+import {createMotion} from './motion.js?v=11'
 const $=s=>document.querySelector(s)
 const sky=new URLSearchParams(location.search).get('rival')==='selene'
 const rival=sky?'Selene':'Kael', names=['Você',rival]

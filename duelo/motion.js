@@ -80,7 +80,8 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash}){
   const board=box($('main section')),height=Math.min(board.h*.68,board.w*.74)
   const center={x:board.x,y:board.y-height*.09}
   const still=reduced.matches
-  const duration=title.startsWith('Resolvendo')?520:900
+  const duration=title.startsWith('Resolvendo')?1200:1600
+  const enter=200/duration,leave=1-180/duration
   const shade=piece('shadeFX',center,color)
   shade.style.cssText+=';width:210vw;height:210vh;background:radial-gradient(closest-side,#040924b8,#02071288)'
   const dial=piece('sigillum',center,color)
@@ -93,23 +94,23 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash}){
   const sub=document.createElement('small')
   sub.textContent=name(id)
   label.append(sub)
-  const fade=[{opacity:0},{opacity:1,offset:.18},{opacity:1,offset:.82},{opacity:0}]
+  const fade=[{opacity:0},{opacity:1,offset:enter},{opacity:1,offset:leave},{opacity:0}]
   for(const item of [shade,label])animate(item,fade,duration)
   animate(dial,still?fade:[{opacity:0,transform:'scale(.5)'},{opacity:1,offset:.28},{opacity:0,transform:'rotate(75deg) scale(1.2)'}],duration)
-  animate(card,still?fade:[{opacity:0,transform:'perspective(500px) rotateY(-58deg) scale(.46)'},{opacity:1,transform:'scale(1.04)',offset:.24},{opacity:1,transform:'scale(1)',offset:.8},{opacity:0,transform:'scale(.86)',filter:'brightness(2)'}],duration)
+  animate(card,still?fade:[{opacity:0,transform:'perspective(500px) rotateY(-58deg) scale(.46)'},{opacity:1,transform:'scale(1)',offset:enter},{opacity:1,transform:'scale(1)',offset:leave},{opacity:0,transform:'scale(.86)',filter:'brightness(2)'}],duration)
   if(title==='Destruída'&&!still){
    // Split the enlarged image into shards before it travels to its destination.
-   card.animate([{opacity:1},{opacity:0}],{delay:600,duration:70,fill:'forwards'})
+   card.animate([{opacity:1},{opacity:0}],{delay:duration-300,duration:70,fill:'forwards'})
    for(let j=0;j<12;j++){
     const angle=j*Math.PI/6
     const edge=a=>(50+80*Math.cos(a))+'% '+(50+80*Math.sin(a))+'%'
     const fragment=piece('reveal',center,red,card.src)
     fragment.style.height=height+'px'
     fragment.style.clipPath='polygon(50% 50%,'+edge(angle)+','+edge(angle+Math.PI/6)+')'
-    animate(fragment,[{opacity:1,filter:'brightness(1.8)'},{opacity:0,transform:'translate('+Math.cos(angle)*65+'px,'+Math.sin(angle)*65+'px) rotate('+((j%3-1)*30)+'deg)'}],290,610)
+    animate(fragment,[{opacity:1,filter:'brightness(1.8)'},{opacity:0,transform:'translate('+Math.cos(angle)*65+'px,'+Math.sin(angle)*65+'px) rotate('+((j%3-1)*30)+'deg)'}],290,duration-290)
    }
   }
-  burst(center,color,duration*.66)
+  burst(center,color,duration-320)
   await wait(duration)
  }
  async function fly(group){
