@@ -1,8 +1,10 @@
+import {scenes,declaration} from "./scenes.js?v=18"
 import {cinema} from './cinema.js?v=17'
 // Capture old coordinates while the core has advanced but the board still shows the last state.
 export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
  const $=s=>document.querySelector(s)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const seen=new Set()
  const layer=document.createElement('div')
  layer.id='duelMotion'
  document.body.append(layer)
@@ -108,7 +110,11 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
  }
  async function reveal(f){
   const {title,id,color}=f
-  if(f.kind&&!reduced.matches){await fx.portal(f);layer.replaceChildren()}
+  const actor=f.side?$("#rival").textContent.toLowerCase():"hero"
+  if(f.kind&&scenes[id]?.[0]===actor&&!seen.has(id)){
+   seen.add(id)
+   await declaration(layer,id,actor,$(f.side?"#rival":"#me").textContent)
+  }else if(f.kind&&!reduced.matches){await fx.portal(f);layer.replaceChildren()}
   const board=box($('main section')),height=Math.min(board.h*.68,board.w*.74)
   const center={x:board.x,y:board.y-height*.09}
   const still=reduced.matches

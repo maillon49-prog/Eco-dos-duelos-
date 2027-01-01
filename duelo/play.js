@@ -1,5 +1,5 @@
 import createCore,{OcgDuelMode,OcgMessageType as M,OcgResponseType as R} from './vendor/index.js'
-import {createMotion} from './motion.js?v=17'
+import {createMotion} from './motion.js?v=18'
 const $=s=>document.querySelector(s)
 const sky=new URLSearchParams(location.search).get('rival')==='selene'
 const rival=sky?'Selene':'Kael', names=['Você',rival]
@@ -64,7 +64,7 @@ $('#menu').onclick=()=>{
  button(box,'Artes das cartas',()=>{
   const gallery=document.createElement('iframe')
   gallery.title='Artes das cartas'
-  gallery.src='galeria.html?v=17'
+  gallery.src='galeria.html?v=18'
   gallery.style.cssText='width:min(82vw,550px);height:70dvh;border:0'
   box.replaceChildren(gallery)
   $('dialog').addEventListener('close',()=>gallery.remove(),{once:true})

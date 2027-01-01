@@ -43,9 +43,15 @@ with sync_playwright() as api:
  assert p.locator('.flying').first.get_attribute('src')=='verso.webp'
  p.evaluate('running')
  show('draw','.purchase',type='DRAW',player=0,drawn=[{'code':95492061}])
- show('xyz','.gateXyz',type='SPSUMMONING',controller=0,position=1,code=6983839)
+ show('xyz','.cutScene',type='SPSUMMONING',controller=0,position=1,code=6983839)
  show('chain','.chainSeal',type='CHAINING',controller=0,chain_size=1,code=5318639)
  p.set_viewport_size({'width':844,'height':390})
+ p.evaluate("()=>{window.running=testFX({type:'SPSUMMONING',controller:1,position:1,code:63288573})}")
+ p.locator(".cutScene .declare").tap(timeout=4000)
+ assert p.locator(".together b").inner_text()=="Selene"
+ if os.getenv("SHOTS"):p.screenshot(path="/tmp/wide18.jpg")
+ p.locator(".cutScene button").tap()
+ p.evaluate("running")
  show('link','.gateLink',type='SPSUMMONING',controller=1,position=1,code=73898890)
  show('elo','.chainSeal',type='CHAINING',controller=1,chain_size=2,code=10045474)
  show('damage','.pvNumber',type='DAMAGE',player=0,amount=2000)

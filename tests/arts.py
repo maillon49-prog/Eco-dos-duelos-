@@ -8,11 +8,16 @@ with sync_playwright() as api:
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
  p.goto(base+'/duelo/galeria.html')
- for i in range(4):
+ for i in range(6):
   p.locator('nav button').nth(i).tap()
-  p.wait_for_function("document.querySelector('#stage img').naturalWidth===624")
+  p.wait_for_function("document.querySelector('#stage img').naturalWidth>=624")
   assert p.locator("#stage img").get_attribute("src")==p.locator("nav img").nth(i).get_attribute("src")
   assert not p.locator("canvas").count()
+  for step in (1,2):
+   p.locator("#preview").tap()
+   p.wait_for_function("Array.from(document.images).every(i=>i.naturalWidth>0)")
+   if os.getenv("SHOTS"):p.locator("#stage").screenshot(path=f"/tmp/st{i}-{step}.png")
+  p.locator("#back").tap()
  p.goto(base+'/duelo/')
  p.locator('#menu').tap()
  p.get_by_text('Artes das cartas').tap()
@@ -20,4 +25,4 @@ with sync_playwright() as api:
  p.get_by_text('Fechar ×').tap()
  p.wait_for_selector('iframe',state='detached')
  assert not errors,errors
- print('Galeria com as quatro artes originais OK')
+ print('Galeria com as seis cenas OK')
