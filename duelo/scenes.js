@@ -75,38 +75,73 @@ export function still(id,actor,speaker,step){
  }
  return panel
 }
+// Cancel the automatic deadline on contact, before the browser dispatches
+// click on release. A gesture belongs to the frame where it began.
 export async function declaration(host,id,actor,speaker){
  const scene=document.createElement('div')
  scene.className='cutScene'
  const panels=Array.from({length:frames},(_,i)=>still(id,actor,speaker,i+1))
- const skip=document.createElement('button')
- skip.textContent='Pular ›'
- scene.append(panels[0],skip)
+ const controls=document.createElement('div')
+ controls.className='sceneControls'
+ controls.innerHTML='<button>Pular cena</button><button>Anterior</button><button>Avançar</button><button>Auto ✓</button>'
+ const [skip,prev,next,auto]=controls.children
+ scene.append(panels[0],controls)
  host.append(scene)
  await new Promise(resolve=>{
-  let timer,index=0
+  let timer,index=0,automatic=true,changed=-Infinity,contact,done=false
   function finish(){
+   done=true
    clearTimeout(timer)
    scene.remove()
    resolve()
   }
   function schedule(){
-   const letters=panels[index].querySelector('span').textContent.length
-   timer=setTimeout(next,Math.max(2200,letters*52+350))
-  }
-  function next(){
    clearTimeout(timer)
-   if(index===frames-1)return finish()
-   panels[index].replaceWith(panels[index+1])
-   index++
+   if(!automatic||done||contact)return
+   const letters=panels[index].querySelector('span').textContent.length
+   timer=setTimeout(()=>move(1,true),Math.max(3200,letters*62+550))
+  }
+  function sync(){
+   prev.disabled=index===0
+   next.textContent=index===frames-1?'Concluir':'Avançar'
+   auto.textContent=automatic?'Auto ✓':'Auto'
+   auto.setAttribute('aria-pressed',String(automatic))
    schedule()
   }
-  skip.onclick=e=>{e.stopPropagation();finish()}
-  scene.onclick=next
-  schedule()
+  function move(delta,timed=false){
+   if(done)return
+   if(!timed)automatic=false
+   const target=index+delta
+   if(target>=frames)return finish()
+   if(target>=0){
+    panels[index].replaceWith(panels[target])
+    index=target
+    changed=performance.now()
+   }
+   sync()
+  }
+  scene.onpointerdown=e=>{
+   if(!e.isPrimary||e.target.disabled)return
+   clearTimeout(timer)
+   contact={index,tooSoon:performance.now()-changed<260}
+  }
+  scene.onpointercancel=()=>{contact=null;schedule()}
+  scene.onpointerup=()=>{
+   // A scroll or a release outside the button need not produce a click.
+   const pending=contact
+   setTimeout(()=>{if(contact===pending){contact=null;schedule()}},500)
+  }
+  scene.onclick=e=>{
+   const start=contact
+   contact=null
+   if(e.target===skip)return finish()
+   if(e.target===auto){automatic=!automatic;sync();return}
+   if(e.detail&&start&&(start.index!==index||start.tooSoon)){schedule();return}
+   move(e.target===prev?-1:1)
+  }
+  sync()
  })
 }
-
 // A declaration is public. Neither the target nor the outcome is inferred here.
 const calls={
  19899073:['O selo se abriu! Murakumo, desperte seu poder!','Todas as cabeças, um só alvo! Ataque, Murakumo!'],
@@ -144,8 +179,8 @@ export async function actionScene(host,id,mode,speaker,actor,link){
  scene.append(panel,skip)
  host.append(scene)
  await new Promise(resolve=>{
-  const timer=setTimeout(resolve,2400)
-  scene.onclick=()=>{clearTimeout(timer);resolve()}
+  const timer=setTimeout(resolve,3000)
+  skip.onclick=()=>{clearTimeout(timer);resolve()}
  })
  scene.remove()
 }

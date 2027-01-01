@@ -1,5 +1,5 @@
 // Only public events and visible card faces enter these scenes.
-export function cinema({piece,box,animate,burst,wait,src,name,reduced,info}){
+export function cinema({piece,box,animate,burst,wait,src,name,reduced,info,displayCard}){
  const $=s=>document.querySelector(s)
  const board=()=>box($('main section'))
  const cyan='#5ceaff',ruby='#ff638c',gold='#ffd679'
@@ -57,7 +57,7 @@ export function cinema({piece,box,animate,burst,wait,src,name,reduced,info}){
   await wait(ms)
  }
  async function draw(cards){
-  const b=board(),ms=1450
+  const b=board(),ms=2100
   const n=cards.length,h=Math.min(b.h*.56,b.w/(.82*Math.min(4,n)))
   const spread=Math.min(h*.77,(b.w-h*.75)/Math.max(1,n-1))
   for(const [i,id] of cards.entries()){
@@ -71,7 +71,7 @@ export function cinema({piece,box,animate,burst,wait,src,name,reduced,info}){
   tag.style.width=b.w+'px'
   tag.textContent=n===1?'Compra · '+name(cards[0]):'Compra · '+n+' cartas'
   sweep(tag,ms)
-  await wait(ms)
+  await displayCard(ms)
  }
  function summon(id,p){
   const c=info(id),t=c?.type||0

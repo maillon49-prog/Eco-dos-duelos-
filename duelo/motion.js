@@ -1,5 +1,5 @@
-import {scenes,declaration,actionScene} from "./scenes.js?v=20"
-import {cinema} from './cinema.js?v=17'
+import {scenes,declaration,actionScene} from "./scenes.js?v=22"
+import {cinema} from './cinema.js?v=22'
 // Capture old coordinates while the core has advanced but the board still shows the last state.
 export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
  const $=s=>document.querySelector(s)
@@ -28,7 +28,29 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
   return c.location===16||Boolean(c.position&5)
  }
  const defense=c=>c.location===4&&Boolean(c.position&12)
- const fx=cinema({piece,box,animate,burst,wait,src,name,reduced,info})
+ // Freeze the card and its label together, without sending a game command.
+ function displayCard(ms){
+  return new Promise(resolve=>{
+   const button=document.createElement('button')
+   button.className='holdCard'
+   button.textContent='Ⅱ  Pausar'
+   layer.append(button)
+   let timer,paused=false
+   const finish=()=>{button.remove();resolve()}
+   button.onclick=()=>{
+    if(paused)return finish()
+    clearTimeout(timer)
+    paused=true
+    for(const animation of layer.getAnimations({subtree:true})){
+     animation.pause()
+     animation.currentTime=ms*.48
+    }
+    button.textContent='Continuar ▶'
+   }
+   timer=setTimeout(finish,ms)
+  })
+ }
+ const fx=cinema({piece,box,animate,burst,wait,src,name,reduced,info,displayCard})
  let started=false,side=0
  const phases={1:'Fase de Compra',2:'Fase de Apoio',4:'Fase Principal 1',8:'Fase de Batalha',256:'Fase Principal 2',512:'Fase Final'}
  function collect(list,m,text){
@@ -119,7 +141,7 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
   const board=box($('main section')),height=Math.min(board.h*.68,board.w*.74)
   const center={x:board.x,y:board.y-height*.09}
   const still=reduced.matches
-  const duration=title.startsWith('Resolvendo')?1200:1600
+  const duration=title.startsWith('Resolvendo')?1750:2250
   const enter=200/duration,leave=1-180/duration
   const shade=piece('shadeFX',center,color)
   shade.style.cssText+=';width:210vw;height:210vh;background:radial-gradient(closest-side,#040924b8,#02071288)'
@@ -159,7 +181,7 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
    }
   }
   burst(center,color,duration-320)
-  await wait(duration)
+  await displayCard(duration)
  }
  async function fly(group){
   const hidden=new Set()

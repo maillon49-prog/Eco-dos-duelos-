@@ -40,3 +40,10 @@
  .actionPose .shot{object-fit:contain;background:radial-gradient(ellipse,var(--ink),#06091a 79%)}
  .actionPose .glance{object-position:50% 43%}
 }
+.cutScene .sceneControls{position:absolute;top:max(1.6%,env(safe-area-inset-top));left:2%;right:2%;display:flex;align-items:center;gap:4px;z-index:4}
+.cutScene .sceneControls button{position:static;min-height:39px;font-size:clamp(11px,3.3vw,14px);padding:6px clamp(5px,1.8vw,13px);touch-action:manipulation}
+.cutScene .sceneControls button:first-child{margin-right:auto}
+.cutScene .sceneControls button[aria-pressed=true]{color:#91f4ff;border-color:#59d9ea}
+.cutScene .sceneControls button:disabled{opacity:.55}
+#duelMotion>.holdCard{pointer-events:auto;translate:none;top:max(2%,env(safe-area-inset-top));right:3%;z-index:10;min-height:42px;padding:8px 15px;background:#07152bf5;font:600 14px system-ui;border-color:#9bebff}
+.cutScene{touch-action:manipulation}
