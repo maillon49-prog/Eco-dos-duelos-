@@ -1,7 +1,5 @@
-import {arts,illustrate,preloadArts} from './arts.js?v=16'
 // Only public events and visible card faces enter these scenes.
 export function cinema({piece,box,animate,burst,wait,src,name,reduced,info}){
- preloadArts()
  const $=s=>document.querySelector(s)
  const board=()=>box($('main section'))
  const cyan='#5ceaff',ruby='#ff638c',gold='#ffd679'
@@ -81,23 +79,20 @@ export function cinema({piece,box,animate,burst,wait,src,name,reduced,info}){
   const color=({Xyz:gold,Link:cyan,Sincro:'#75ffb2',Ritual:'#85a7ff',Fusão:'#db89ff'})[kind]||cyan
   return {kind,color,side:p,level:c?.level||0}
  }
- function monsterArt(id,point,size,color,ms,attack=false){
+ function monsterArt(id,point,size,color,ms){
   if(!src(id)||reduced.matches)return
-  const art=piece(arts[id]?'signature':'monsterArt',point,color)
+  const art=piece('monsterArt',point,color)
   art.style.width=size+'px'
-  if(arts[id])illustrate(art,id,ms,attack)
-  else{
-   const img=new Image()
-   img.src=src(id)
-   art.append(img)
-  }
+  const img=new Image()
+  img.src=src(id)
+  art.append(img)
   animate(art,[{transform:'scale(.28)',opacity:0},{transform:'scale(1)',opacity:1,offset:.3},{transform:'scale(1.06)',opacity:1,offset:.82},{opacity:0,transform:'scale(1.12)'}],ms)
  }
  async function portal(f){
-  const b=board(),ms=arts[f.id]?2800:1150
-  if(!arts[f.id])b.x+=b.w*(f.side?-.135:.135)
-  monsterArt(f.id,b,arts[f.id]?Math.min(b.h,b.w)*.98:Math.min(b.h*.87,b.w*.6),f.color,ms)
-  const color=arts[f.id]?.[2]||f.color
+  const b=board(),ms=1150
+  b.x+=b.w*(f.side?-.135:.135)
+  monsterArt(f.id,b,Math.min(b.h*.87,b.w*.6),f.color,ms)
+  const color=f.color
   const gate=piece('gateway gate'+f.kind,b,color)
   gate.style.width=Math.min(b.w*.68,b.h*.95)+'px'
   const form={Link:6,Xyz:2,Ritual:3,Sincro:4,Fusão:2}[f.kind]
@@ -110,7 +105,7 @@ export function cinema({piece,box,animate,burst,wait,src,name,reduced,info}){
    animate(gate,[{transform:'scale(.1) rotate(-130deg)',opacity:.2},{transform:'scale(1) rotate(0deg)',opacity:1,offset:.72},{transform:'scale(.2) rotate(40deg)',opacity:0}],ms)
    burst(b,color,ms-260)
   }
-  if(!arts[f.id])strip(f.kind+' · '+f.level,player(f.side),f.side,ms).classList.add('summoner')
+  strip(f.kind+' · '+f.level,player(f.side),f.side,ms).classList.add('summoner')
   await wait(ms)
   gate.remove()
  }

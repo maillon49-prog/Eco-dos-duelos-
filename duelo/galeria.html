@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Artes animadas · Ecos do Tempo</title>
+<title>Artes das cartas · Ecos do Tempo</title>
 <link rel=icon href="../cast/avatar-hero.webp">
 <style>
 *{box-sizing:border-box}
@@ -12,7 +12,7 @@ main{display:grid;gap:18px;width:min(94vw,600px);padding:16px 0;align-items:cent
 header{display:flex;justify-content:space-between;align-items:center;color:#ffe2a1;font-weight:bold;letter-spacing:.12em;font-size:12px;text-transform:uppercase}
 a{color:#aeefff;letter-spacing:0;text-decoration:none;padding:8px}
 #stage{position:relative;width:min(100%,58dvh);aspect-ratio:1;margin:auto;border:1px solid var(--glow);box-shadow:0 0 23px color-mix(in srgb,var(--glow) 33%,transparent);overflow:hidden;border-radius:5px;background:center/cover}
-canvas{width:100%;height:100%}
+#stage img{width:100%;height:100%}
 h1{font-size:clamp(18px,4vw,27px);margin:.35em 0;line-height:1.16}
 small{color:var(--glow);letter-spacing:.22em;font-weight:700;text-transform:uppercase}
 nav{display:flex;gap:10px;justify-content:center;margin:16px 0}
@@ -29,27 +29,26 @@ nav img{width:100%;height:100%;display:block}
 <div>
 <small></small><h1 aria-live="polite"></h1>
 <nav aria-label="Escolher monstro"></nav>
-<button id="mode">Ver ataque</button>
-<button id="pause">Pausar</button>
 </div></main>
 <script type=module>
-import {arts,illustrate} from './arts.js?v=16'
 const $=s=>document.querySelector(s)
-let selected,attack=false,setPause,paused=false
+const arts={
+ 19899073:["Ame no Murakumo no Mitsurugi","Ritual","#dd99ff"],
+ 8264361:["Dharc, o Encantador das Trevas, Sombrio","Link","#fc9179"],
+ 6983839:["Dragão Tornado","Xyz","#a2e8ff"],
+ 65741786:["I:P Mascarena","Link","#86ffef"]
+}
 if(window!==parent)$('header').style.display="none"
 function show(id){
- selected=id
  const [name,kind,color]=arts[id]
  $('body').style.setProperty('--glow',color)
- $('small').textContent=kind+' · '+(attack?'Ataque':'Invocação')
+ $("small").textContent=kind
  $('h1').textContent=name
- $('#stage').replaceChildren()
- $('#stage').style.backgroundImage='url(art/'+id+'.jpg)'
- paused=false
- $("#pause").textContent="Pausar"
- setPause=illustrate($("#stage"),id,attack?3200:5100,attack,true)
+ const art=new Image()
+ art.src="art/"+id+".jpg"
+ art.alt=name
+ $("#stage").replaceChildren(art)
  for(const button of document.querySelectorAll('nav button'))button.setAttribute('aria-pressed',String(button.dataset.id===id))
- $('#mode').textContent=attack?'Ver invocação':'Ver ataque'
 }
 for(const id of ['19899073','8264361','6983839','65741786']){
  const button=document.createElement('button'),img=new Image()
@@ -60,7 +59,5 @@ for(const id of ['19899073','8264361','6983839','65741786']){
  button.onclick=()=>show(id)
  $('nav').append(button)
 }
-$('#mode').onclick=()=>{attack=!attack;show(selected)}
-$("#pause").onclick=()=>{paused=!paused;setPause(paused);$("#pause").textContent=paused?"Retomar":"Pausar"}
 show('19899073')
 </script></body></html>

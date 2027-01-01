@@ -1,5 +1,4 @@
-import {arts} from "./arts.js?v=16"
-import {cinema} from './cinema.js?v=16'
+import {cinema} from './cinema.js?v=17'
 // Capture old coordinates while the core has advanced but the board still shows the last state.
 export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
  const $=s=>document.querySelector(s)
@@ -226,10 +225,7 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
      if(from&&!reduced.matches)animate(from.el,[{transform:'none'},{transform:'translateY('+(p?15:-15)+'%) scale(1.15)'},{transform:'none'}],450)
      if(f.id&&from){
       const board=box($('main section'))
-      if(arts[f.id]&&!reduced.matches){
-       fx.monsterArt(f.id,board,Math.min(board.h,board.w)*.94,p?red:blue,1750,true)
-       await wait(1180)
-      }else fx.monsterArt(Number(f.id),{x:from.x,y:from.y+(p?1:-1)*board.h*.08},Math.min(board.h*.49,board.w*.49),p?red:blue,650)
+      fx.monsterArt(Number(f.id),{x:from.x,y:from.y+(p?1:-1)*board.h*.08},Math.min(board.h*.49,board.w*.49),p?red:blue,650)
      }
      attackFX(f.attack);await wait(810)
     }
