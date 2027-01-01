@@ -1,0 +1,5 @@
+body{background:radial-gradient(ellipse at 20% 0,#122e4a,transparent 65vh),#061122}
+header{border:1px solid #d7b47f;box-shadow:0 6px 24px #01071366}
+header h1{color:#ffe2a6;text-shadow:0 2px 10px #09142a}
+button,select,input,.upload{border-color:#6996ae;border-radius:6px}
+button:hover,.upload:hover{background:#244469}

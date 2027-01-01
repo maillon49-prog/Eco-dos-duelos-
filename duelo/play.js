@@ -59,6 +59,7 @@ $('#menu').onclick=()=>{
  const full=button(box,'Tela cheia',()=>{})
  full.dataset.full=''
  screenMode.sync()
+ const song=button(box,aionMusic.label,()=>{aionMusic.toggle();song.textContent=aionMusic.label})
  button(box,'Novo duelo',()=>location.reload())
  button(box,'Enfrentar '+(sky?'Kael':'Selene'),()=>location.search=sky?'?rival=kael':'?rival=selene')
  button(box,'Voltar a Aion',leave)
@@ -312,6 +313,9 @@ function render(){
  $('#theirLP').textContent=f.players[1].lp
  for(const p of [0,1]){
   const side=$(p?'#enemy':'#player'),q=f.players[p]
+  const meter=$(p?'#theirLP':'#myLP').parentElement
+  meter.style.setProperty('--life',Math.min(100,Math.max(0,q.lp/80))+'%')
+  meter.classList.toggle('active',p===actor)
   side.replaceChildren()
   const monsters=query(p,4),spells=query(p,8)
   for(const magic of [false,true]){

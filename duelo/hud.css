@@ -1,0 +1,13 @@
+header{background:linear-gradient(112deg,#11476b,#061125 44% 56%,#702142);border-bottom:1px solid #ebc88899}
+header img{border-radius:12%;box-shadow:0 0 8px #070e1d}
+header div{position:relative;border:0;padding-bottom:5px;--tone:#ff6694;--dir:to left}
+header div:first-of-type{--tone:#48e5ff;--dir:to right}
+header div:after{content:'';position:absolute;inset:auto 0 0;height:4px;border-radius:4px;background:linear-gradient(var(--dir),var(--tone) var(--life),#0008 var(--life))}
+header div.active:after{box-shadow:0 0 9px var(--tone)}
+#menu,dialog,#resume{border:1px solid #dcbd80;background:linear-gradient(115deg,#071529fa,#122f4dfc)}
+aside{background:radial-gradient(ellipse at 50% 0,#253d5b,transparent 90%),#071122;border-color:#d7b47f99}
+#title{font-weight:750;line-height:1.2}
+section{background:radial-gradient(ellipse,#fff1cc55,transparent 67%),linear-gradient(#86233f,#462339 36%,#121933 50%,#163859 63%,#08648e)}
+section:before{inset:0;margin:auto;height:142%;aspect-ratio:1;border-radius:50%;top:-21%;bottom:auto;background:repeating-conic-gradient(#ffe9b53d 0 .3deg,transparent .3deg 6deg);mask-image:radial-gradient(circle,transparent 51%,black 51% 51.5%,transparent 51.5% 57%,black 57% 63%,transparent 63%);left:50%;transform:translateX(-50%);right:auto}
+#hand{background:linear-gradient(#0a2744,#040b19);border-top:1px solid #87dfff66}
+dialog::backdrop{background:#01091992;backdrop-filter:blur(2px)}
