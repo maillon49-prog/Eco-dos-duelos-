@@ -521,7 +521,8 @@ function flash(str,duration=780){
 function note(str){log.push(str);$('#notice').textContent=str}
 function finish(str){
  resetPanels();note(str);moves.replaceChildren()
- button(moves,'Jogar de novo',()=>location.reload())
+ if(window.frameElement?.dataset.chapter==='won')button(moves,'Continuar história',leave)
+ else button(moves,'Jogar de novo',()=>location.reload())
  button(moves,'Voltar',leave)
  decision(str,[...moves.children],true)
 }
@@ -781,6 +782,7 @@ async function advance(){
   }
   const win=messages.find(m=>m.type===M.WIN)
   if(win){
+   if(win.player===0&&sky&&window.frameElement?.dataset.chapter==='duel')parent.finalResult()
    render();finish(win.player===0?'Vitória!':win.player===1?rival+' venceu.':'Empate.')
    lib.destroyDuel(h);return
   }

@@ -13,7 +13,7 @@ button:active{transform:translateY(2px)}h2{font-size:max(20px,3cqw);margin:1cqw 
 article{position:absolute;bottom:5%;left:5%;width:90%;background:linear-gradient(115deg,#061231fa,#102655ee);border:2px solid #80dfff;box-shadow:0 0 0 4px #06112caa;padding:1.7cqw 3cqw;font-size:max(16px,2cqw);line-height:1.35}
 b{display:block;color:#ffd474;font-style:italic}p{margin:.45em 0}article button{margin:.3em .3em 0 0;font-size:max(14px,1.6cqw)}.pin{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}.pin:active{transform:translate(-50%,-47%)}.pin:before{content:'◆ ';color:#5aefff}#scene.map:after{background:linear-gradient(#02132bc9,transparent 30%,transparent 70%,#010924c9)}
 @media(max-aspect-ratio:1/1){main{height:100dvh}#scene{background-position:50% center}#scene.bg{background-position:85% center}#scene:after{background:linear-gradient(transparent 25%,#03091cf2 83%)}section{width:88%;top:auto;bottom:9%;transform:none}h1{font-size:21cqw;margin-bottom:7cqw}h1 span{font-size:11cqw}section button,input{margin:2cqw 0;width:90%;min-height:45px}article{padding:5cqw}header{letter-spacing:.05em}.pin{font-size:13px}}
-</style><link rel=stylesheet href=arena.css><link rel=stylesheet href="story.css?v=8"><link rel=stylesheet href="style.css?v=9"><script src="sound.js?v=9"></script><script src="screen.js?v=8"></script><script defer src="world.js?v=9"></script><script src="ydk/ids.js"></script><script defer src="arena.js?v=8"></script><main><div id=scene></div><div id=ui></div></main>
+</style><link rel=stylesheet href=arena.css><link rel=stylesheet href="story.css?v=21"><link rel=stylesheet href="style.css?v=21"><script src="sound.js?v=9"></script><script src="screen.js?v=8"></script><script defer src="chapter.js?v=21"></script><script defer src="world.js?v=21"></script><script src="ydk/ids.js"></script><script defer src="arena.js?v=8"></script><main><div id=scene></div><div id=ui></div></main>
 <script>
 const ui=document.querySelector('#ui'),bg=document.querySelector('#scene'),key='aion1'
 let s,save,replay=false
@@ -23,7 +23,7 @@ function readSave(){
   if(!old||typeof old.name!=='string')return
   const seen=[...new Set((Array.isArray(old.seen)?old.seen:[]).filter(x=>[7,8,9].includes(x)))]
   const step=Number(old.step)
-  return {name:old.name,step:Number.isInteger(step)&&step>=0&&step<=12?step:0,seen}
+  return {name:old.name,step:Number.isInteger(step)&&step>=0&&step<=48?step:0,seen,...([22,25].includes(old.route)?{route:old.route}:{})}
  }catch{}
 }
 save=readSave()
@@ -38,7 +38,7 @@ async function checkVersion(){
  try{
   const r=await fetch('version.txt',{cache:'no-store',signal:AbortSignal.timeout(3000)})
   const build=Number(await r.text())
-  if(r.ok&&Number.isInteger(build)&&build>20&&ui.querySelector('footer')){
+  if(r.ok&&Number.isInteger(build)&&build>21&&ui.querySelector('footer')){
    const link=document.createElement('a')
    link.href='?v='+build
    link.textContent='Atualizar jogo'
@@ -52,19 +52,19 @@ function actors(i,mode='talk'){
  const hero=mode==='hero',solo=i<0
  const person=(file,side,active)=>'<img alt="" class="figure '+side+(active?' speaking':' listening')+'" src="'+file+'.webp">'
  const partner=i<2&&(mode==='quiet' || hero) ? 'portrait'+i :
-    'cast/'+(i===0?(mode==='serious'?'worried':'laugh'):i===1?(mode==='angry'?'angry':'selene'):'npc'+i)
+    'cast/'+(i===0?(mode==='serious'?'worried':'laugh'):i===1?(mode==='angry'?'angry':'selene'):i>=2&&i<=5&&mode!=='quiet'&&!hero?'line'+i:'npc'+i)
  return '<div class="cast'+(solo?' solo':'')+'">'+person('cast/'+(hero?'speak':'listen'),'hero',hero||solo)+
   (solo?'':person(partner,'partner',!hero))+'</div>'
 }
 function view(pic,html,people=''){const id=['kael','selene'].indexOf(pic)
-const file=pic==='map'||id===1?'city':pic==='room'||id===0?'bedroom':pic
+const file=pic==='map'||id===1?'places/center':pic==='room'||id===0?'bedroom':pic
 bg.style.backgroundImage='url('+file+'.webp)'
 bg.className=file
 aionMusic.change(html.includes('class="board"')?'ruptura':'aion')
 ui.innerHTML=people+(id<0||people?'':'<img class="actor" alt="" src="portrait'+id+'.webp">')+html}
 function home(){
  replay=false
- view('bg','<div class="tools">'+songButton()+(save?btn('▷ Rever abertura','revisit()'):'')+'<button hidden data-full></button></div><section><small>✦ &nbsp; Crônicas de Aion</small><h1>Ecos<span>do Tempo</span></h1>'+(save?btn('▶ &nbsp; Continuar','resume()','gold'):'')+btn('◆ &nbsp; Novo jogo','start()',save?'':'gold')+btn('⚔ &nbsp; Duelar com Kael','duel(0)')+btn('◇ &nbsp; Mapa de Aion','city(false)')+btn('▤ &nbsp; Duelistas','roster(0)')+'</section><footer><a href="duelo/?rival=selene" onclick="duel(1);return false" style="color:#ffda84;background:#112449;padding:6px">⚔ Selene</a> <a href="#" onclick="train();return false" style="color:white;background:#112449;padding:6px">Desafios guiados</a> <a style="pointer-events:auto;color:white;padding:6px;background:#112449" href="cartas/">Álbum ↗</a></footer>');screenMode.sync()}
+ view('bg','<div class="tools">'+songButton()+(save?btn('▷ Rever abertura','revisit()'):'')+'<button hidden data-full></button></div><section><small>✦ &nbsp; Crônicas de Aion</small><h1>Ecos<span>do Tempo</span></h1>'+(save?btn('▶ &nbsp; Continuar'+(save.step>=13?' · Cap. 2':''),'resume()','gold'):'')+btn('◆ &nbsp; Novo jogo','start()',save?'':'gold')+btn('⚔ &nbsp; Duelar com Kael','duel(0)')+btn('◇ &nbsp; Mapa de Aion','city(false)')+btn('▤ &nbsp; Duelistas','roster(0)')+'</section><footer><a href="duelo/?rival=selene" onclick="duel(1);return false" style="color:#ffda84;background:#112449;padding:6px">⚔ Selene</a> <a href="#" onclick="train();return false" style="color:white;background:#112449;padding:6px">Desafios guiados</a> <a style="pointer-events:auto;color:white;padding:6px;background:#112449" href="cartas/">Álbum ↗</a></footer>');screenMode.sync()}
 function start(){view('bg','<section><small>Registro de duelista</small><h2>Qual é seu nome?</h2><form><input required maxlength=16 placeholder="Seu nome" autocomplete=off aria-label="Nome"><button class=gold>'+(save?'Substituir progresso':'Começar')+'</button></form>'+btn('Voltar','home()')+'</section>');const input=ui.querySelector('input')
 input.oninvalid=()=>input.setCustomValidity('Digite o nome do seu duelista.')
 input.oninput=()=>input.setCustomValidity('')
@@ -88,6 +88,7 @@ if(!replay){
  try{localStorage.setItem(key,JSON.stringify(save))}catch{note=' · Sem salvar no aparelho'}
 }
 let n=esc(s.name)
+if(i>=13)return chapterView(i,n,note)
 let story=[
 ['room','Aion, 23 anos após a Grande Ruptura','O despertador marca 08h15. Pela terceira vez nesta manhã, o ponteiro dos segundos começa a andar para trás.'],
 ['kael','Kael',n+'! Abre a porta! O torneio começa em quinze minutos e eu já comi o teu café da manhã.',[['Você comeu o quê?',2],['Olha o relógio, Kael.',3]]],
@@ -99,9 +100,9 @@ null,
 ['kael','Kael • Arena','Essa marca no chão é o brasão da minha família. Eu mesmo entalhei esse risco quando era criança. Como é que a nossa muralha veio parar debaixo da arena?'],
 ['room',n+' • Casa','Atrás do despertador, encontro uma foto minha tirada amanhã. Na foto estou segurando uma chave de prata.'],
 ['selene','Selene • Torre Chronos','Conheço esse símbolo. Seu pai o desenhou no dia em que destruiu o meu futuro. Se quiser respostas, termine de procurar.'],
-['map','Transmissão recebida','“'+n+'… sou eu, seu pai. Estou na final do torneio. Não deixe a Selene vencer.” A gravação tem dez anos. A final é hoje.'],
+['places/stars','Pai · Transmissão recebida','“'+n+'… sou eu, seu pai. Estou na final do torneio. Não deixe a Selene vencer.” A gravação tem dez anos. A final é hoje.'],
 ['places/stars','Selene','Ele mandou a mesma mensagem pra mim. Só que na minha… é você quem não pode vencer.'],
-['map','Fim do prólogo','As três marcas formam o desenho de uma chave. Ao longe, o primeiro sino da arena toca.']
+['places/arena','Fim do prólogo','As três marcas formam o desenho de uma chave. Ao longe, o primeiro sino da arena toca.']
 ]
 if(i===6)return city(true)
 let [pic,who,line,choices,next=i+1]=story[i]
@@ -113,13 +114,13 @@ if(i===0){
   '<article><b>Quarto de '+n+'</b><p>'+line+'</p>'+btn('Avançar ▶','go(1)','gold')+'</article>')
  return
 }
-const people=({1:()=>actors(0),2:()=>actors(0),3:()=>actors(0,'serious'),4:()=>actors(0,'hero'),8:()=>actors(-1,'hero'),10:()=>actors(-1,'quiet'),11:()=>actors(1,'angry')})[i]?.()||''
+const people=({1:()=>actors(0),2:()=>actors(0),3:()=>actors(0,'serious'),4:()=>actors(0,'hero'),8:()=>actors(-1,'hero'),5:()=>actors(-1,'hero'),10:()=>actors(8),12:()=>actors(-1,'quiet'),11:()=>actors(1,'angry')})[i]?.()||''
 function reply(k){
  const answer=choices.find(x=>x[1]===k)[0]
  view('room',topbar('Cap. 01 · O relógio partido'+note)+'<article><b>'+n+'</b><p>'+answer+'</p>'+btn('Avançar ▶','go('+k+')','gold')+'</article>',actors(0,'hero'))
 }
 window.answerKael=reply
-view(pic,topbar('Cap. 01 · O relógio partido'+note)+'<article><b>'+who+'</b><p>'+line+'</p>'+(choices?choices.map(([x,k])=>btn(x,'answerKael('+k+')')).join(''):i===12?btn('Duelar com Kael','duel(0)','gold')+btn('Voltar ao título','home()'):btn(next===6?(replay?'Voltar ao título':'Mapa de Aion ◆'):'Avançar ▶','go('+next+')','gold'))+'</article>',people)
+view(pic,topbar('Cap. 01 · O relógio partido'+note)+'<article><b>'+who+'</b><p>'+line+'</p>'+(choices?choices.map(([x,k])=>btn(x,'answerKael('+k+')')).join(''):i===12?btn('Capítulo 2 ▶','go(13)','gold')+btn('Duelar com Kael','duel(0)')+btn('Voltar ao título','home()'):btn(next===6?(replay?'Voltar ao título':'Mapa de Aion ◆'):'Avançar ▶','go('+next+')','gold'))+'</article>',people)
 }
 home()
 </script></html>

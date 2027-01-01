@@ -7,31 +7,39 @@ function duel(i){
  document.body.append(frame)
  frame.focus()
 }
-function leaveArena(){document.querySelector('#arenaFrame')?.remove();home()}
+function leaveArena(){
+ const frame=document.querySelector('#arenaFrame')
+ const route=frame?.dataset.chapter
+ frame?.remove()
+ if(route)return go(route==='won'?41:40)
+ home()
+}
 let position=.5, campaign=false
 const residents=[
- ['Kael','Sabre-X',32,56,'#ee6622','#24895d','Você viu o relógio? Dá tempo de treinar antes do torneio. Prometo pegar leve… talvez.'],
- ['Selene','Força Celeste',69,35,'#dceafd','#416cd8','Não atravesse a ponte depois do terceiro sino. A cidade do outro lado ainda não existe.'],
+ ['Kael','Sabre-X',29,55,'#ee6622','#24895d','Você viu o relógio? Dá tempo de treinar antes do torneio. Prometo pegar leve… talvez.'],
+ ['Selene','Força Celeste',72,35,'#dceafd','#416cd8','Não atravesse a ponte depois do terceiro sino. A cidade do outro lado ainda não existe.'],
  ['Lia','Cartógrafa',9,57,'#814bb3','#d65474','A arena fica a oeste. Para achar a torre, siga o rio para leste.'],
- ['Theo','Relojoeiro',44,29,'#643530','#d59740','Todos os relógios pararam às oito e quinze. Só o da sua casa anda para trás.'],
+ ['Theo','Relojoeiro',42,30,'#643530','#d59740','Todos os relógios pararam às oito e quinze. Só o da sua casa anda para trás.'],
  ['Mira','Mensageira',58,60,'#22aaaf','#bf355e','Acabei de entregar um bilhete seu. O estranho é que você ainda não escreveu.'],
  ['Ivo','Guarda',90,60,'#323754','#458293','O acesso à Zona Zero foi fechado. Ordens da comandante Selene.'],
- ['Nara','Capitã da balsa',22,69,'','','Na travessia de hoje, um homem pagou com uma moeda de amanhã. Ele tinha os seus olhos.'],
+ ['Nara','Capitã da balsa',20,73,'','','Na travessia de hoje, um homem pagou com uma moeda de amanhã. Ele tinha os seus olhos.'],
  ['Orion','Astrônomo',87,26,'','','Apaguei as luzes da torre pra ver as estrelas. Adivinha o que apareceu no lugar da Lua?']]
 function mini([name,job,x,y,hair,coat],i){
  return `<button class="mini" style="left:${x}%;top:${y}%" onclick="meet(${i})">
- <img alt="" draggable="false" src="${i<6?'mini'+i:'cast/npc'+i}.webp" class="${i<6?'':'medal'}" >${name}</button>`
+ <img alt="" draggable="false" src="mini${i}.webp" class="sprite" >${name}</button>`
 }
 function city(story=campaign){
  campaign=story
  const sites=['Arena','Casa','Torre Chronos']
- view('map',`<div class="pan"><div class="city">${residents.map(mini).join('')}
+ view('map',`<div class="pan"><div class="city"><div class="districts"><img src="places/west.webp" alt=""><img src="places/center.webp" alt=""><img src="places/east.webp" alt=""></div>${residents.map(mini).join('')}
  ${sites.map((name,j)=>`<button class="spot" style="left:${[19,50,80][j]}%;top:${[33,52,49][j]}%" onclick="visit(${j})">${story&&s.seen.includes(j+7)?'✓':'◆'} ${name}</button>`).join('')}</div></div>
- <header><strong>AION　◷ 08:15</strong><nav>${btn('Locais','directory()')}${btn('Menu','home()')}</nav></header>
+ <header><strong>AION　◷ ${save?.step>=46?'08:16':'08:15'}</strong><nav>${btn('Locais','directory()')}${btn('Menu','home()')}</nav></header>
  <div class="guide">${story?s.seen.length+'/3 marcas · Arena, Casa e Torre Chronos':'Deslize para explorar Aion'}<div><i></i></div></div><div id="talk"></div>`)
  const pan=ui.querySelector('.pan'),indicator=ui.querySelector('.guide i')
  const update=()=>{position=(pan.scrollLeft+pan.clientWidth/2)/pan.scrollWidth;indicator.style.width=100*pan.clientWidth/pan.scrollWidth+'%';indicator.style.left=100*pan.scrollLeft/pan.scrollWidth+'%'}
- pan.scrollLeft=position*pan.scrollWidth-pan.clientWidth/2;update();pan.onscroll=update
+ const center=()=>{pan.scrollLeft=position*pan.scrollWidth-pan.clientWidth/2;update()}
+ center();pan.onscroll=update
+ window.onresize=()=>{if(pan.isConnected)center()}
  let drag
  pan.onpointerdown=e=>{if(e.pointerType==='mouse')drag=[e.clientX,pan.scrollLeft]}
  pan.onpointermove=e=>{if(drag&&e.buttons&&Math.abs(e.clientX-drag[0])>5){pan.setPointerCapture(e.pointerId);pan.scrollLeft=drag[1]+drag[0]-e.clientX}}
@@ -57,7 +65,7 @@ function invite(){
 }
 function panel(i,msg,actions='',next){
  const talk=document.getElementById('talk')
- const mood=msg===residents[i]?.[1]&&i<2?'quiet':i===0&&next?'serious':i===1&&msg.includes('presente')?'angry':'talk'
+ const mood=msg===residents[i]?.[1]?'quiet':i===0&&next?'serious':i===1&&msg.includes('presente')?'angry':'talk'
  const [file,place]=places.find(p=>p[2].includes(i))||['bedroom','Casa']
  talk.innerHTML=`<div class="shade local" style="background-image:url(${i<0?'':'places/'}${file}.webp)"><div class="location">${place}</div>${i<0?'':actors(i,mood)}<article><b>${residents[i]?.[0]||'Casa'} ${i>=0&&i<2?(bonds[i]?'♥♥':'♥♡'):''} ${!i&&bonds.partner?' · Parceiro':''}</b><p>${msg}</p>${actions}${next?btn(next===6?'Mapa de Aion':'Avançar','go('+next+')'):btn('Voltar','closeTalk()')}</article></div>`
 }
