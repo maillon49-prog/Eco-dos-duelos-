@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Artes das cartas · Ecos do Tempo</title>
 <link rel=icon href="../cast/avatar-hero.webp">
-<link rel=stylesheet href="scenes.css?v=18">
+<link rel=stylesheet href="scenes.css?v=19">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;background:#030a1b;font:16px system-ui;color:white}
@@ -23,7 +23,7 @@ button[aria-pressed=true]{border-color:var(--glow);box-shadow:0 0 0 2px var(--gl
 nav img{width:100%;height:100%;display:block}
 @media(min-aspect-ratio:6/5){main{grid-template-columns:1fr 1fr;width:min(94vw,1040px);gap:12px}header{grid-column:1/-1}#stage{width:min(100%,74dvh)}nav button{width:min(8vw,68px)}}
 @media(max-height:360px){main{padding:6px 0;gap:6px}nav{margin:8px 0}header{font-size:10px}}
-#stage.scene{width:100%;aspect-ratio:1.12}#stage .cutPanel{width:100%;height:100%}#stage .cutLine{font-size:clamp(12px,3.9cqw,19px)}nav{gap:6px}nav button{width:min(14vw,66px)}nav .crop{width:132%;height:auto;margin:-32% 0 0 -16%}#preview{margin:3px}nav button{position:relative}nav button .crop{position:absolute;top:0;left:0}
+#stage.scene{width:min(100%,86dvh);aspect-ratio:1.08}#stage .cutPanel{width:100%;height:100%}#stage .cutLine{font-size:clamp(12px,3.9cqw,19px)}nav{gap:6px}nav button{width:min(14vw,66px)}nav .crop{width:132%;height:auto;margin:-32% 0 0 -16%}#preview{margin:3px}nav button{position:relative}nav button .crop{position:absolute;top:0;left:0}
 </style>
 <body><main>
 <header>Artes de Aion <a href="../">Voltar ao jogo</a></header>
@@ -34,7 +34,7 @@ nav img{width:100%;height:100%;display:block}
 <button id="preview">Ver cena</button><button id="back" hidden>Ver arte</button>
 </div></main>
 <script type=module>
-import {order,scenes,still} from './scenes.js?v=18'
+import {order,scenes,still,frames} from './scenes.js?v=19'
 const $=s=>document.querySelector(s)
 let hero='Você'
 try{hero=JSON.parse(localStorage.aion1).name||hero}catch{}
@@ -49,9 +49,9 @@ function show(id,step=0){
  stage.classList.toggle('scene',!!step)
  const img=$('nav button[data-id="'+id+'"] img').cloneNode()
  if(img.classList.contains('crop'))img.style.cssText='display:block;width:132%;height:auto;margin:-32% 0 0 -16%'
- stage.replaceChildren(step?still(id,actor,speaker,step===2):img)
- $('#preview').textContent=['Ver cena','Próximo quadro','Rever cena'][step]
- $('#preview').onclick=()=>show(id,step===1?2:1)
+ stage.replaceChildren(step?still(id,actor,speaker,step):img)
+ $('#preview').textContent=step===0?"Ver cena":step===frames?"Rever cena":"Próximo quadro"
+ $('#preview').onclick=()=>show(id,step===frames?1:step+1)
  $('#back').hidden=!step
  $('#back').onclick=()=>show(id)
  for(const button of document.querySelectorAll('nav button'))button.setAttribute('aria-pressed',String(button.dataset.id===String(id)))

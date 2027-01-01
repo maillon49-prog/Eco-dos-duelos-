@@ -13,9 +13,11 @@ with sync_playwright() as api:
   p.wait_for_function("document.querySelector('#stage img').naturalWidth>=624")
   assert p.locator("#stage img").get_attribute("src")==p.locator("nav img").nth(i).get_attribute("src")
   assert not p.locator("canvas").count()
-  for step in (1,2):
+  for step in range(1,5):
    p.locator("#preview").tap()
    p.wait_for_function("Array.from(document.images).every(i=>i.naturalWidth>0)")
+   assert p.locator(".cutLine i").inner_text()==f"{step} / 4"
+   if step==4:assert p.locator(".cutArt img").get_attribute("src")==p.locator("nav img").nth(i).get_attribute("src")
    if os.getenv("SHOTS"):p.locator("#stage").screenshot(path=f"/tmp/st{i}-{step}.png")
   p.locator("#back").tap()
  p.goto(base+'/duelo/')

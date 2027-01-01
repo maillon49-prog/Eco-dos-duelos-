@@ -1,54 +1,108 @@
-// Each scene uses two still panels. The four loose illustrations and the
-// printed card faces come from the player's collection.
+// Only the atmosphere and duelists are new. The reveal uses the player's original art.
 export const scenes={
- 19899073:['hero','Ame no Murakumo no Mitsurugi','#df9fff','Naquela manhã, o relógio andou pra trás. Hoje, quem decide o próximo segundo sou eu!','Ergue as oito cabeças, Ame no Murakumo!'],
- 6983839:['hero','Dragão Tornado','#8de3ff','Tá ouvindo esse assobio? É o vento mudando de lado.','Varra o campo, Dragão Tornado!'],
- 8264361:['hero','Dharc, o Encantador das Trevas, Sombrio','#ff957e','Até a sombra de uma carta guarda uma lembrança.','Dharc, traga essa lembrança de volta!'],
- 65741786:['hero','I:P Mascarena','#71ffed','Tem uma brecha na fenda. Só preciso de alguém rápido o bastante.','É contigo, Mascarena!'],
- 8252010:['kael','Sabre-X Gottoms','#ffcc73','Lembra da nossa primeira luta? Eu prometi que um dia ia te mostrar essa carta.','À frente da tropa, Gottoms!'],
- 63288573:['selene','Força Celeste - Ás - Kagari','#ff8069','Já vi o fim deste duelo em três linhas do tempo. Quer saber o que elas têm em comum?','O céu em chamas. Kagari, decole!']
+ 19899073:['hero','Ame no Murakumo no Mitsurugi','#e3a5ff','Ritual · Nível 8',
+  'O relógio de Aion parou de novo… Mas ainda ouço uma batida.',
+  'É o coração da serpente, lá do outro lado da fenda.',
+  'Desperte, Ame no Murakumo no Mitsurugi!',
+  'Um só rugido pode derrubar todos os seus monstros!'],
+ 6983839:['hero','Dragão Tornado','#8de3ff','Xyz · Classe 4',
+  'Sentiu o vento mudar? Olha bem pra onde ele sopra.',
+  'Dois ventos se cruzam. No centro deles, o olho da tempestade!',
+  'Desça dos céus, Dragão Tornado!',
+  'Basta soltar uma matéria pra destruir uma Magia ou Armadilha!'],
+ 8264361:['hero','Dharc, o Encantador das Trevas, Sombrio','#d6aaff','Link 2',
+  'A luz da arena não alcança o seu Cemitério.',
+  'Mas tem alguém que conhece o caminho pelas sombras.',
+  'Abra a passagem, Dharc, o Encantador das Trevas!',
+  'Até um monstro de TREVAS do seu Cemitério pode lutar ao meu lado.'],
+ 65741786:['hero','I:P Mascarena','#71ffed','Link 2',
+  'Você tá esperando o meu turno acabar, né?',
+  'Pois é na sua Fase Principal que eu posso abrir outro caminho.',
+  'Pisa fundo, I:P Mascarena!',
+  'Com ela, posso fazer uma Invocação-Link no seu turno!'],
+ 8252010:['kael','Sabre-X Gottoms','#ffcc73','Sincro · Nível 7',
+  'Lembra do nosso treino? Você sempre sabia quando eu ia atacar.',
+  'Dessa vez, escuta bem. Sete estrelas… e um só passo!',
+  'À frente da tropa, Sabre-X Gottoms!',
+  'Se ele causar dano de batalha, até uma carta da sua mão pode cair!'],
+ 63288573:['selene','Força Celeste - Ás - Kagari','#ff9975','Link 1',
+  'Você contou quantas Magias eu já usei?',
+  'Cada uma que ficou no meu Cemitério alimenta estas chamas.',
+  'Força Celeste, autorização concedida. Decole, Kagari!',
+  'Cem pontos de ataque por Magia. Agora, refaça as contas.']
 }
 export const order=[19899073,8252010,63288573,6983839,8264361,65741786]
-export function still(id,actor,speaker,second){
- const [,name,color,first,last]=scenes[id]
+export const frames=4
+export function still(id,actor,speaker,step){
+ const [,name,color,kind,...lines]=scenes[id]
  const panel=document.createElement('div')
- panel.className='cutPanel '+(second?'together':'declare')
+ panel.className='cutPanel '+['declare','seal','call','together'][step-1]
  panel.style.setProperty('--ink',color)
- panel.innerHTML='<div class="cutArt"><img></div><img class="cutActor" alt=""><div class="cutLine"><b></b><span></span></div>'
- const art=panel.querySelector('.cutArt img')
- const printed=id==8252010||id==63288573
- art.classList.toggle('printed',printed)
- art.src=(printed?'../pics/':'art/')+id+'.jpg'
- art.alt=name
- panel.querySelector('.cutActor').src='../cast/draw-'+actor+'.webp'
- panel.querySelector('b').textContent=speaker
- panel.querySelector('span').textContent=second?last:first
+ const add=(cls,src,alt='')=>{
+  const img=new Image()
+  img.className=cls
+  img.alt=alt
+  img.src=src
+  panel.append(img)
+  return img
+ }
+ if(step===1||step===3)add('shot','stills/'+actor+(step===1?'-gaze':'-call')+'.webp')
+ if(step===2||step===4){
+  add('shot','stills/'+id+'.webp')
+  if(step===4){
+   const box=document.createElement('div')
+   box.className='cutArt'
+   const printed=actor!=='hero'
+   box.append(add(printed?'printed':'',(printed?'../pics/':'art/')+id+'.jpg',name))
+   panel.append(box)
+  }
+  add('cutActor','../cast/draw-'+actor+'.webp')
+ }
+ const caption=document.createElement('div')
+ caption.className='cutLine'
+ caption.innerHTML='<b></b><span></span><i></i>'
+ caption.querySelector('b').textContent=speaker
+ caption.querySelector('span').textContent=lines[step-1]
+ caption.querySelector('i').textContent=step+' / '+frames
+ panel.append(caption)
+ if(step===4){
+  const badge=document.createElement('div')
+  badge.className='cutTitle'
+  badge.innerHTML='<em></em><strong></strong>'
+  badge.querySelector('em').textContent=kind
+  badge.querySelector('strong').textContent=name
+  panel.append(badge)
+ }
  return panel
 }
 export async function declaration(host,id,actor,speaker){
  const scene=document.createElement('div')
  scene.className='cutScene'
- const first=still(id,actor,speaker,false),last=still(id,actor,speaker,true)
+ const panels=Array.from({length:frames},(_,i)=>still(id,actor,speaker,i+1))
  const skip=document.createElement('button')
  skip.textContent='Pular ›'
- scene.append(first,skip)
+ scene.append(panels[0],skip)
  host.append(scene)
  await new Promise(resolve=>{
-  let timer,second=false
+  let timer,index=0
   function finish(){
    clearTimeout(timer)
    scene.remove()
    resolve()
   }
+  function schedule(){
+   const letters=panels[index].querySelector('span').textContent.length
+   timer=setTimeout(next,Math.max(2200,letters*52+350))
+  }
   function next(){
-   if(second)return finish()
    clearTimeout(timer)
-   second=true
-   first.replaceWith(last)
-   timer=setTimeout(finish,3000)
+   if(index===frames-1)return finish()
+   panels[index].replaceWith(panels[index+1])
+   index++
+   schedule()
   }
   skip.onclick=e=>{e.stopPropagation();finish()}
   scene.onclick=next
-  timer=setTimeout(next,Math.max(3200,scenes[id][3].length*55))
+  schedule()
  })
 }

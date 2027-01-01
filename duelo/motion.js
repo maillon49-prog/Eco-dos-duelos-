@@ -1,4 +1,4 @@
-import {scenes,declaration} from "./scenes.js?v=18"
+import {scenes,declaration} from "./scenes.js?v=19"
 import {cinema} from './cinema.js?v=17'
 // Capture old coordinates while the core has advanced but the board still shows the last state.
 export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){

@@ -48,6 +48,8 @@ with sync_playwright() as api:
  p.set_viewport_size({'width':844,'height':390})
  p.evaluate("()=>{window.running=testFX({type:'SPSUMMONING',controller:1,position:1,code:63288573})}")
  p.locator(".cutScene .declare").tap(timeout=4000)
+ p.locator(".cutScene .seal").tap()
+ p.locator(".cutScene .call").tap()
  assert p.locator(".together b").inner_text()=="Selene"
  if os.getenv("SHOTS"):p.screenshot(path="/tmp/wide18.jpg")
  p.locator(".cutScene button").tap()
