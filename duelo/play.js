@@ -1,4 +1,5 @@
 import createCore,{OcgDuelMode,OcgMessageType as M,OcgResponseType as R} from './vendor/index.js'
+import {createMotion} from './motion.js?v=10'
 const $=s=>document.querySelector(s)
 const sky=new URLSearchParams(location.search).get('rival')==='selene'
 const rival=sky?'Selene':'Kael', names=['Você',rival]
@@ -303,6 +304,19 @@ function pile(row,p,loc,label,count){
   foot.textContent=entries.some(e=>e.enabled)?'Toque em uma carta iluminada para jogar':'Toque em uma carta para ler o efeito'
  },'pile')
  el.dataset.pile=p+'-'+loc
+ const face=count&&(loc===16||loc===32)?query(p,loc).at(-1):null
+ const visible=face&&!(face.position&10)
+ const pic=visible?src(face.code):null
+ const stack=document.createElement('i')
+ stack.className='stack'
+ if(count){
+  stack.style.backgroundImage=pic?'url("'+pic+'")':'url(verso.webp)'
+  stack.classList.add(count>1?'many':'single')
+ }
+ const badge=document.createElement('span')
+ badge.textContent=el.textContent
+ el.replaceChildren(stack,badge)
+ el.title=({1:'Deck',64:'Deck Adicional',16:'Cemitério',32:'Banidas'})[loc]+' · '+count+(visible?' · '+name(face.code):'')
  el.disabled=!count||loc===1||p&&loc===64
 }
 function render(){
@@ -315,7 +329,7 @@ function render(){
   const side=$(p?'#enemy':'#player'),q=f.players[p]
   const meter=$(p?'#theirLP':'#myLP').parentElement
   meter.style.setProperty('--life',Math.min(100,Math.max(0,q.lp/80))+'%')
-  meter.classList.toggle('active',p===actor)
+  meter.classList.toggle('current',p===actor)
   side.replaceChildren()
   const monsters=query(p,4),spells=query(p,8)
   for(const magic of [false,true]){
@@ -341,7 +355,12 @@ function render(){
    row.append(end)
    if(magic){
     pile(end,p,1,'Deck',q.deck_size)
-    if(p)end.append('Mão '+q.hand_size)
+    if(p){
+     const hand=document.createElement('span')
+     hand.id='otherHand'
+     hand.textContent='Mão '+q.hand_size
+     end.append(hand)
+    }
    }else pile(end,p,16,'Cem.',query(p,16).length)
   }
  }
@@ -475,6 +494,7 @@ function announce(m){
  }
  case M.CHAIN_END:effects.length=0;resolving=0;break
  case M.ATTACK:note(names[actor]+(m.target?' atacou':' · Ataque direto'));break
+ case M.PAY_LPCOST:note(names[m.player]+' pagou '+m.amount+' PV');break
  case M.DAMAGE:note(names[m.player]+' −'+m.amount+' PV');break
  case M.RECOVER:note(names[m.player]+' +'+m.amount+' PV');break
  }
@@ -655,30 +675,28 @@ function respond(data){
  resetPanels()
  try{moves.replaceChildren();lib.duelSetResponse(h,data);advance()}catch(e){fail(e)}
 }
-function advance(){
+const motion=createMotion({M,src,name,slot,effects,attackFX,flash})
+async function advance(){
+ try{
  for(let i=0;i<1000;i++){
   const status=lib.duelProcess(h),messages=lib.duelGetMessage(h)
   const retry=messages.some(m=>m.type===M.RETRY)
+  const frames=[]
   for(const m of messages){
    announce(m)
-   if(m.type===M.WIN){
-    render();finish(m.player===0?'Vitória!':m.player===1?rival+' venceu.':'Empate.')
-    lib.destroyDuel(h);return
-   }
+   motion.collect(frames,m,log.at(-1))
+  }
+  if(frames.length){
+   render()
+   await motion.play(frames)
+  }
+  const win=messages.find(m=>m.type===M.WIN)
+  if(win){
+   render();finish(win.player===0?'Vitória!':win.player===1?rival+' venceu.':'Empate.')
+   lib.destroyDuel(h);return
   }
   if(status===0)return finish('Fim do duelo')
-  if(status!==1&&!retry){
-   const summary=messages.some(m=>m.type===M.CHAIN_SOLVED&&chains[m.chain_size]===name(POT))
-   if(summary||messages.some(m=>[M.CHAIN_DISABLED,M.CHAIN_NEGATED,M.CHAINING,M.CHAIN_SOLVING,M.SUMMONING,M.SPSUMMONING,M.ATTACK,M.DAMAGE].includes(m.type))){
-    render()
-    const attack=messages.find(m=>m.type===M.ATTACK)
-    if(attack)attackFX(attack)
-    else flash(log.at(-1),summary?1780:780)
-    setTimeout(()=>{try{advance()}catch(e){fail(e)}},summary?1800:800)
-    return
-   }
-   continue
-  }
+  if(status!==1&&!retry)continue
   if(retry){
    console.warn('retry',waiting)
    if(++attempts>12)throw new DuelError('Resposta recusada pelo motor')
@@ -693,6 +711,7 @@ function advance(){
   lib.duelSetResponse(h,reply)
  }
  throw new DuelError('Limite de processamento')
+ }catch(e){fail(e)}
 }
 try{
  await loaded
@@ -713,5 +732,6 @@ try{
   }
  }
  lib.startDuel(h)
+ render()
  advance()
 }catch(e){fail(e)}
