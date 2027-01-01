@@ -1,4 +1,4 @@
-import {cinema} from './cinema.js?v=14'
+import {cinema} from './cinema.js?v=15'
 // Capture old coordinates while the core has advanced but the board still shows the last state.
 export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
  const $=s=>document.querySelector(s)

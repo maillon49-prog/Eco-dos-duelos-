@@ -1,5 +1,7 @@
+import {arts,illustrate,preloadArts} from './arts.js?v=15'
 // Only public events and visible card faces enter these scenes.
 export function cinema({piece,box,animate,burst,wait,src,name,reduced,info}){
+ preloadArts()
  const $=s=>document.querySelector(s)
  const board=()=>box($('main section'))
  const cyan='#5ceaff',ruby='#ff638c',gold='#ffd679'
@@ -81,18 +83,21 @@ export function cinema({piece,box,animate,burst,wait,src,name,reduced,info}){
  }
  function monsterArt(id,point,size,color,ms){
   if(!src(id)||reduced.matches)return
-  const art=piece('monsterArt',point,color)
+  const art=piece(arts[id]?'signature':'monsterArt',point,color)
   art.style.width=size+'px'
-  const img=new Image()
-  img.src=src(id)
-  art.append(img)
+  if(arts[id])illustrate(art,id,ms,ms<1000)
+  else{
+   const img=new Image()
+   img.src=src(id)
+   art.append(img)
+  }
   animate(art,[{transform:'scale(.28)',opacity:0},{transform:'scale(1)',opacity:1,offset:.3},{transform:'scale(1.06)',opacity:1,offset:.82},{opacity:0,transform:'scale(1.12)'}],ms)
  }
  async function portal(f){
-  const b=board(),ms=1150
+  const b=board(),ms=arts[f.id]?2150:1150
   b.x+=b.w*(f.side?-.135:.135)
   monsterArt(f.id,b,Math.min(b.h*.87,b.w*.6),f.color,ms)
-  const color=f.color
+  const color=arts[f.id]?.[2]||f.color
   const gate=piece('gateway gate'+f.kind,b,color)
   gate.style.width=Math.min(b.w*.68,b.h*.95)+'px'
   const form={Link:6,Xyz:2,Ritual:3,Sincro:4,Fusão:2}[f.kind]

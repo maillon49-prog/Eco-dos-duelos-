@@ -38,7 +38,7 @@ async function checkVersion(){
  try{
   const r=await fetch('version.txt',{cache:'no-store',signal:AbortSignal.timeout(3000)})
   const build=Number(await r.text())
-  if(r.ok&&Number.isInteger(build)&&build>14&&ui.querySelector('footer')){
+  if(r.ok&&Number.isInteger(build)&&build>15&&ui.querySelector('footer')){
    const link=document.createElement('a')
    link.href='?v='+build
    link.textContent='Atualizar jogo'

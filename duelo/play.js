@@ -1,5 +1,5 @@
 import createCore,{OcgDuelMode,OcgMessageType as M,OcgResponseType as R} from './vendor/index.js'
-import {createMotion} from './motion.js?v=14'
+import {createMotion} from './motion.js?v=15'
 const $=s=>document.querySelector(s)
 const sky=new URLSearchParams(location.search).get('rival')==='selene'
 const rival=sky?'Selene':'Kael', names=['Você',rival]
@@ -61,6 +61,14 @@ $('#menu').onclick=()=>{
  full.dataset.full=''
  screenMode.sync()
  const song=button(box,aionMusic.label,()=>{aionMusic.toggle();song.textContent=aionMusic.label})
+ button(box,'Artes animadas',()=>{
+  const gallery=document.createElement('iframe')
+  gallery.title='Artes animadas'
+  gallery.src='galeria.html'
+  gallery.style.cssText='width:min(82vw,550px);height:70dvh;border:0'
+  box.replaceChildren(gallery)
+  $('dialog').addEventListener('close',()=>gallery.remove(),{once:true})
+ })
  button(box,'Novo duelo',()=>location.reload())
  button(box,'Enfrentar '+(sky?'Kael':'Selene'),()=>location.search=sky?'?rival=kael':'?rival=selene')
  button(box,'Voltar a Aion',leave)
