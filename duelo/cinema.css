@@ -1,0 +1,37 @@
+.versus,.duelistBand,.phaseRibbon,.pvNumber,.chainSeal{font-family:system-ui,sans-serif;container-type:inline-size;text-align:center;font-weight:900;line-height:1.08}
+.versus{display:flex;align-items:center;justify-content:center}
+.versus>div,.duelistBand{isolation:isolate;position:relative;overflow:hidden;background:repeating-linear-gradient(168deg,transparent 0 12px,#e0ffff20 13px,transparent 15px 22px),linear-gradient(115deg,#123651,#071022 54%,#123651);border-block:2px solid var(--aura);box-shadow:0 0 18px #000a}
+.versus>div{width:50%;height:100%;--aura:#53dfff;background:radial-gradient(ellipse at bottom,#008dc1,#031429 83%)}
+.versus>div+div{--aura:#ff709d;background:radial-gradient(ellipse at bottom,#bc244c,#29031d 83%)}
+.versus img,.duelistBand img{position:absolute;top:3%;left:0;width:100%;height:145%;object-fit:cover;object-position:center top;scale:-1 1}
+.versus>div+div img,.rivalBand img{scale:1 1}
+.versus strong{position:absolute;bottom:7%;left:0;width:100%;font-size:clamp(16px,4cqw,40px);background:#031228df;color:var(--aura);border-block:1px solid;padding:.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.versus b{position:absolute;font:italic 900 13cqw Georgia;color:#fff3c8;text-shadow:0 .06em #924011,0 0 .25em #f3b134,0 0 .5em #000}
+.duelistBand{display:flex;align-items:center;justify-content:end;background:repeating-linear-gradient(171deg,transparent 0 9px,#def6ff19 10px,transparent 12px 21px),linear-gradient(110deg,color-mix(in srgb,var(--aura),#071121 50%),#040e22 60%)}
+.duelistBand img{width:46%;height:190%;top:-8%;z-index:-1}
+.rivalBand img{left:54%}.rivalBand{justify-content:start}
+.duelistBand>div{width:58%;font-size:clamp(18px,5cqw,48px);color:white;text-shadow:0 2px 4px black;overflow-wrap:anywhere}
+.duelistBand small{display:block;font-size:.55em;letter-spacing:.1em;text-transform:uppercase;color:var(--aura);margin-bottom:.45em}
+.phaseRibbon,.pvNumber{padding:.45em 0;background:linear-gradient(90deg,transparent,#04152df7 20% 80%,transparent);border-image:linear-gradient(90deg,transparent,var(--aura),transparent) 1;border-block:2px solid;color:white;text-shadow:0 0 .4em var(--aura);font:italic 800 clamp(17px,4.6vmin,36px) system-ui}
+.pvNumber{font-size:clamp(28px,7vmin,68px);color:var(--aura);width:80%}
+.purchase,.previousLink{aspect-ratio:.686;box-shadow:0 0 0 1px white,0 0 18px var(--aura),0 5px 16px #000;border-radius:3%}
+.gateway,.lockOn,.chainSeal{aspect-ratio:1;border-radius:50%;border:double 5px var(--aura);box-shadow:0 0 18px var(--aura),inset 0 0 26px var(--aura)}
+.gateway{background:radial-gradient(white,transparent 20%,#0009 60%,transparent)}
+.gateway i{position:absolute;inset:4%;border:2px solid var(--aura);border-radius:50%;box-shadow:0 0 8px var(--aura)}
+.gateXyz i,.gateFusão i{inset:6% 39% 6% 6%;background:radial-gradient(ellipse,#fff,transparent 40%);transform-origin:80% 50%}
+.gateLink i{inset:0 40% 60%;border-radius:0;background:var(--aura);clip-path:polygon(50% 0,100% 30%,50% 100%,0 30%);transform-origin:50% 125%}
+.gateRitual i{border-radius:0;clip-path:polygon(50% 0,100% 85%,0 85%);background:linear-gradient(var(--aura),transparent 40%)}
+.gateSincro i{inset:32% 0}
+.chainSeal{z-index:2;display:grid;place-items:center;background:#041327;color:#fff9d4;font:italic 900 clamp(17px,6vmin,46px) Georgia}
+.chainLoop{border:2px solid #ffedbe;box-shadow:0 0 4px var(--aura);border-radius:50%}
+.lockOn{background:radial-gradient(circle,transparent 52%,var(--aura) 53%,transparent 57%);border-style:dashed}
+.negation{height:6px;border-radius:5px;background:white;box-shadow:0 0 9px 4px #f72156;z-index:3}
+.monsterArt{overflow:hidden;aspect-ratio:1;isolation:isolate;border-radius:50%;mask-image:radial-gradient(circle,black 51%,transparent 71%);background:#020a22}
+.monsterArt img{position:absolute;width:131%;left:-15.5%;top:-33%;height:auto}
+.monsterArt:after{content:'';position:absolute;inset:0;background:radial-gradient(circle,transparent 49%,var(--aura) 68%)}
+.duelistBand.summoner{width:auto;background:linear-gradient(105deg,#07162bed,transparent 46%,#05112b33);border-color:var(--aura)}
+.duelistBand.summoner>div{align-self:end;font-size:clamp(14px,3.7cqw,31px);background:#06132fe8;padding:.22em}
+.duelistBand.summoner img{width:37%}.duelistBand.summoner.rivalBand img{left:63%}
+#duelMotion .gateway{z-index:1;pointer-events:none;background:none}
+.duelistBand.summoner{z-index:2}
+@media(orientation:landscape){.duelistBand img{object-position:50% 17%}.duelistBand.rivalBand img{object-position:50% 13%}}

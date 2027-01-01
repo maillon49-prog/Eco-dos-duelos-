@@ -1,5 +1,6 @@
+import {cinema} from './cinema.js?v=13'
 // Capture old coordinates while the core has advanced but the board still shows the last state.
-export function createMotion({M,src,name,slot,effects,attackFX,flash}){
+export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
  const $=s=>document.querySelector(s)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const layer=document.createElement('div')
@@ -25,9 +26,25 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash}){
   return c.location===16||Boolean(c.position&5)
  }
  const defense=c=>c.location===4&&Boolean(c.position&12)
+ const fx=cinema({piece,box,animate,burst,wait,src,name,reduced,info})
+ let started=false,side=0
+ const phases={1:'Fase de Compra',2:'Fase de Apoio',4:'Fase Principal 1',8:'Fase de Batalha',256:'Fase Principal 2',512:'Fase Final'}
  function collect(list,m,text){
   const show=(title,color,id=m.code)=>list.push({title,color,id})
   switch(m.type){
+  case M.NEW_TURN:
+   side=m.player
+   list.push({band:side?'Turno do rival':'Seu turno',caption:text,side,ms:780})
+   started=true
+   break
+  case M.NEW_PHASE:
+   if(phases[m.phase])list.push({ribbon:phases[m.phase],color:side?red:blue,ms:410})
+   break
+  case M.WIN:
+   list.push({band:['Vitória','Derrota','Empate'][m.player]||'Empate',caption:'Fim do duelo',side:m.player===1?1:0,ms:1550,outcome:true})
+   break
+  case M.BECOME_TARGET:list.push({targets:m.cards});break
+  case M.ATTACK_DISABLED:list.push({ribbon:'Ataque negado',color:red,ms:850});break
   case M.MOVE:{
    const {from,to,card:id,reason}=m
    if(!from.location||!to.location)break
@@ -38,23 +55,36 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash}){
    break
   }
   case M.DRAW:
+
    m.drawn.forEach(({code},i)=>{
     const from={controller:m.player,location:1}
     list.push({flight:true,from,start:spot(from),to:{controller:m.player,location:2,sequence:i-m.drawn.length},id:code})
    })
+   if(started&&!m.player&&m.drawn.length)list.push({purchase:m.drawn.map(c=>c.code)})
    break
-  case M.SUMMONING:show('Invocação Normal',gold);break
-  case M.SPSUMMONING:if(visible(m))show('Invocação-Especial',blue);break
+  case M.SUMMONING:if(visible(m))show('Invocação Normal',gold);break
+  case M.SPSUMMONING:if(visible(m)){
+   const fxType=fx.summon(m.code,m.controller)
+   const special=fxType.kind
+   const title=special?'Invocação'+(special==='Ritual'?' por ':' ')+special:'Invocação-Especial'
+   list.push({...fxType,title,id:m.code})
+  }break
   case M.FLIPSUMMONING:show('Invocação-Virar',gold);break
-  case M.CHAINING:show('Ativação · Elo '+m.chain_size,blue);break
+  case M.CHAINING:{
+   const t=info(m.code)?.type||0
+   list.push({title:'Ativação · Elo '+m.chain_size,color:t&4?'#ff76cc':t&2?'#46ffca':gold,id:m.code,side:m.controller,elo:m.chain_size,previous:effects[m.chain_size-1]?.code})
+   break
+  }
   case M.CHAIN_NEGATED:case M.CHAIN_DISABLED:
    show(m.type===M.CHAIN_NEGATED?'Ativação negada':'Efeito negado',red,effects[m.chain_size]?.code);break
-  case M.CHAIN_SOLVING:show('Resolvendo · Elo '+m.chain_size,violet,effects[m.chain_size]?.code);break
+  case M.CHAIN_SOLVING:
+   list.push({title:'Resolvendo · Elo '+m.chain_size,color:violet,id:effects[m.chain_size]?.code,side:effects[m.chain_size]?.player,elo:m.chain_size,previous:effects[m.chain_size-1]?.code})
+   break
   case M.CHAIN_SOLVED:if(text.includes('banidas do Extra'))list.push({text,ms:1500});break
-  case M.ATTACK:list.push({attack:m});break
+  case M.ATTACK:list.push({attack:m,id:slot(m.card)?.dataset.publicId});break
   case M.POS_CHANGE:list.push({flight:true,start:spot(m),from:{...m,position:m.prev_position},to:m,id:m.code});break
   case M.SHUFFLE_DECK:list.push({shuffle:{controller:m.player,location:1}});break
-  case M.DAMAGE:case M.RECOVER:case M.PAY_LPCOST:list.push({text,ms:650});break
+  case M.DAMAGE:case M.RECOVER:case M.PAY_LPCOST:list.push({life:true,p:m.player,delta:m.amount*(m.type===M.RECOVER?1:-1)});break
   }
  }
  function piece(kind,point,color,url){
@@ -76,7 +106,9 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash}){
    animate(shard,[{opacity:0},{opacity:1,offset:.15},{opacity:0,transform:'translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px) rotate('+j*70+'deg)'}],320,delay)
   }
  }
- async function reveal({title,id,color}){
+ async function reveal(f){
+  const {title,id,color}=f
+  if(f.kind&&!reduced.matches){await fx.portal(f);layer.replaceChildren()}
   const board=box($('main section')),height=Math.min(board.h*.68,board.w*.74)
   const center={x:board.x,y:board.y-height*.09}
   const still=reduced.matches
@@ -86,6 +118,7 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash}){
   shade.style.cssText+=';width:210vw;height:210vh;background:radial-gradient(closest-side,#040924b8,#02071288)'
   const dial=piece('sigillum',center,color)
   dial.style.width=height*1.6+'px'
+  if(f.elo)fx.chain(center,height,f,duration)
   const card=piece('reveal',center,color,src(id)||'verso.webp')
   card.style.height=height+'px'
   const label=piece('motionLabel',{x:center.x,y:center.y+height*.62},color)
@@ -98,6 +131,14 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash}){
   for(const item of [shade,label])animate(item,fade,duration)
   animate(dial,still?fade:[{opacity:0,transform:'scale(.5)'},{opacity:1,offset:.28},{opacity:0,transform:'rotate(75deg) scale(1.2)'}],duration)
   animate(card,still?fade:[{opacity:0,transform:'perspective(500px) rotateY(-58deg) scale(.46)'},{opacity:1,transform:'scale(1)',offset:enter},{opacity:1,transform:'scale(1)',offset:leave},{opacity:0,transform:'scale(.86)',filter:'brightness(2)'}],duration)
+  if(/negad[ao]/.test(title)){
+   for(const angle of [45,-45]){
+    const line=piece('negation',center,red)
+    line.style.width=height*.78+'px'
+    line.style.rotate=angle+'deg'
+    if(!still)animate(line,[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],200,380)
+   }
+  }
   if(title==='Destruída'&&!still){
    // Split the enlarged image into shards before it travels to its destination.
    card.animate([{opacity:1},{opacity:0}],{delay:duration-300,duration:70,fill:'forwards'})
@@ -153,6 +194,7 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash}){
      animate(card(first),[{transform:initial,opacity:1},{transform:mid+' rotateY(90deg)',opacity:1,offset:.5},{opacity:0,offset:.501},{opacity:0}],ms,delay)
      animate(card(last),[{opacity:0},{opacity:0,offset:.499},{transform:mid+' rotateY(-90deg)',opacity:1,offset:.5},{transform:final,opacity:1}],ms,delay)
     }
+    if(to.location===32||to.location===16||to.location===64)fx.lock(b,to.location===32?violet:gold,ms+delay)
     if(destroyed||to.location===4||to.location===8)burst(b,color,delay+ms-170)
    })
    if(end)await wait(reduced.matches?180:end+40)
@@ -164,12 +206,29 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash}){
   try{
    for(let i=0;i<frames.length;i++){
     const f=frames[i]
-    if(f.flight){
+    if(f.opening)await fx.opening()
+    else if(f.band){fx.strip(f.band,f.caption,f.side,f.ms,f.outcome);await wait(f.ms)}
+    else if(f.ribbon){fx.ribbon(f.ribbon,f.color,f.ms);await wait(f.ms)}
+    else if(f.targets){for(const t of f.targets)fx.lock(spot(t),gold,420);await wait(420)}
+    else if(f.purchase)await fx.draw(f.purchase)
+    else if(f.life)await fx.life(f)
+    else if(f.flight){
      const batch=[f]
      while(frames[i+1]?.flight)batch.push(frames[++i])
      await fly(batch)
     }else if(f.title)await reveal(f)
-    else if(f.attack){attackFX(f.attack);await wait(810)}
+    else if(f.attack){
+     const p=f.attack.card.controller
+     fx.strip(f.attack.target?'Atacar!':'Ataque direto!',$(p?'#rival':'#me').textContent,p,610)
+     await wait(610)
+     const from=spot(f.attack.card)
+     if(from&&!reduced.matches)animate(from.el,[{transform:'none'},{transform:'translateY('+(p?15:-15)+'%) scale(1.15)'},{transform:'none'}],450)
+     if(f.id&&from){
+      const board=box($('main section'))
+      fx.monsterArt(Number(f.id),{x:from.x,y:from.y+(p?1:-1)*board.h*.08},Math.min(board.h*.49,board.w*.49),p?red:blue,650)
+     }
+     attackFX(f.attack);await wait(810)
+    }
     else if(f.shuffle){
      const pile=spot(f.shuffle)
      if(pile&&!reduced.matches){

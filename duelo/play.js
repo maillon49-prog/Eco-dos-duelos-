@@ -1,5 +1,5 @@
 import createCore,{OcgDuelMode,OcgMessageType as M,OcgResponseType as R} from './vendor/index.js'
-import {createMotion} from './motion.js?v=11'
+import {createMotion} from './motion.js?v=13'
 const $=s=>document.querySelector(s)
 const sky=new URLSearchParams(location.search).get('rival')==='selene'
 const rival=sky?'Selene':'Kael', names=['Você',rival]
@@ -324,6 +324,7 @@ function tile(row,c,p,location,sequence){
  el.dataset.slot=address({controller:p,location,sequence})
  if(!c){el.disabled=true;return el}
  el.title=name(id)
+ if(location===4&&!down&&id)el.dataset.publicId=id
  if(down||!id)el.classList.add('back')
  else if(src(id)){
   const img=new Image()
@@ -370,7 +371,7 @@ function pile(row,p,loc,label,count){
 function render(){
  resetPanels()
  const f=lib.duelQueryField(h)
- $('#turn').textContent='T'+turn+' · '+names[actor]
+ $('#turn').textContent=turn?'T'+turn+' · '+names[actor]:'Duelo'
  $('#myLP').textContent=f.players[0].lp
  $('#theirLP').textContent=f.players[1].lp
  for(const p of [0,1]){
@@ -730,7 +731,7 @@ function respond(data){
  resetPanels()
  try{moves.replaceChildren();lib.duelSetResponse(h,data);advance()}catch(e){fail(e)}
 }
-const motion=createMotion({M,src,name,slot,effects,attackFX,flash})
+const motion=createMotion({M,src,name,slot,effects,attackFX,flash,info:id=>cards[id]})
 async function advance(){
  try{
  for(let i=0;i<1000;i++){
@@ -788,5 +789,6 @@ try{
  }
  lib.startDuel(h)
  render()
+ await motion.play([{opening:true}])
  advance()
 }catch(e){fail(e)}

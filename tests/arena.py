@@ -39,7 +39,7 @@ with sync_playwright() as api:
     data['decks']['Mitsurugi'][0][-5:] = [12580477, 40543231, 18176525, 14558127, 95492061]
     data['decks']['X-Saber'][0][-5:] = [90508760] * 4 + [84192580]
     page.goto(base + 'duelo/')
-    expect(page.locator('#tray')).to_contain_text('Responder?')
+    expect(page.locator('#tray')).to_contain_text('Responder?',timeout=11000)
     review()
     expect(page.locator('#tray')).to_contain_text('Florescer')
     pick('Passar')
