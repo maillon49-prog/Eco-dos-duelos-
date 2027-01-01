@@ -39,12 +39,14 @@ with sync_playwright() as api:
   p.set_viewport_size({'width':844,'height':390})
  tap('Enfrentar Selene')
  frame=p.frame_locator('#arenaFrame')
+ frame.locator("#hand img").first.wait_for(timeout=40000)
  frame.locator('#menu').tap()
  frame.get_by_text('Voltar a Aion').tap()
  assert state()['step']==40
  # Inject a victory only in this isolated test, exercising the actual result handler.
+ original=p.evaluate("async()=>await (await fetch('duelo/play.js?v=21')).text()")
  def win(route):
-  source=route.fetch().text().replace('const win=messages.find(m=>m.type===M.WIN)','const win={player:0}')
+  source=original.replace('const win=messages.find(m=>m.type===M.WIN)','const win={player:0}')
   route.fulfill(content_type='text/javascript',body=source)
  p.route('**/play.js*',win)
  tap('Começar a final')
