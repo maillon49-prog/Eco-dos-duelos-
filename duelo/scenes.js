@@ -106,3 +106,46 @@ export async function declaration(host,id,actor,speaker){
   schedule()
  })
 }
+
+// A declaration is public. Neither the target nor the outcome is inferred here.
+const calls={
+ 19899073:['O selo se abriu! Murakumo, desperte seu poder!','Todas as cabeças, um só alvo! Ataque, Murakumo!'],
+ 6983839:['Solte uma matéria e concentre o vendaval!','Dragão Tornado, avance pelo olho da tempestade!'],
+ 8264361:['Dharc, abra o caminho entre as sombras!','Dharc, dispare a chama espectral!'],
+ 65741786:['Mascarena, conecte os circuitos!','Pista livre, Mascarena! Acelere!'],
+ 8252010:['Gottoms, dê o sinal aos Sabres!','Gottoms, espada em punho! Avançar!'],
+ 63288573:['Kagari, recupere a magia das cinzas!','Kagari, mergulhe em chamas!']
+}
+export function actionPanel(id,mode,speaker,actor,link){
+ const [,name,color]=scenes[id]
+ const panel=document.createElement('div')
+ panel.className='cutPanel actionPose '+mode
+ panel.style.setProperty('--ink',color)
+ panel.innerHTML='<img class="shot"><div class="cutLine"><img class="glance" alt=""><b></b><span></span><i></i></div>'
+ const image=panel.querySelector('.shot')
+ image.src='stills/'+id+'-'+mode+'.webp'
+ image.alt=name
+ panel.querySelector('.glance').src='stills/'+actor+'-gaze.webp'
+ panel.querySelector('b').textContent=speaker
+ panel.querySelector('span').textContent=calls[id][mode==='attack'?1:0]
+ panel.querySelector('i').textContent=mode==='attack'?'Ataque':link?'Efeito · Elo '+link:'Efeito'
+ return panel
+}
+export async function actionScene(host,id,mode,speaker,actor,link){
+ const panel=actionPanel(id,mode,speaker,actor,link)
+ const image=panel.querySelector('.shot')
+ // A missing illustration must never block the core.
+ const loaded=await Promise.race([image.decode().then(()=>true,()=>false),new Promise(resolve=>setTimeout(()=>resolve(false),1200))])
+ if(!loaded)return
+ const scene=document.createElement('div')
+ scene.className='cutScene'
+ const skip=document.createElement('button')
+ skip.textContent='Pular ›'
+ scene.append(panel,skip)
+ host.append(scene)
+ await new Promise(resolve=>{
+  const timer=setTimeout(resolve,2400)
+  scene.onclick=()=>{clearTimeout(timer);resolve()}
+ })
+ scene.remove()
+}

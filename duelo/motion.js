@@ -1,4 +1,4 @@
-import {scenes,declaration} from "./scenes.js?v=19"
+import {scenes,declaration,actionScene} from "./scenes.js?v=20"
 import {cinema} from './cinema.js?v=17'
 // Capture old coordinates while the core has advanced but the board still shows the last state.
 export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
@@ -74,7 +74,7 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
   case M.FLIPSUMMONING:show('Invocação-Virar',gold);break
   case M.CHAINING:{
    const t=info(m.code)?.type||0
-   list.push({title:'Ativação · Elo '+m.chain_size,color:t&4?'#ff76cc':t&2?'#46ffca':gold,id:m.code,side:m.controller,elo:m.chain_size,previous:effects[m.chain_size-1]?.code})
+   list.push({activation:true,title:'Ativação · Elo '+m.chain_size,color:t&4?'#ff76cc':t&2?'#46ffca':gold,id:m.code,side:m.controller,elo:m.chain_size,previous:effects[m.chain_size-1]?.code})
    break
   }
   case M.CHAIN_NEGATED:case M.CHAIN_DISABLED:
@@ -111,6 +111,7 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
  async function reveal(f){
   const {title,id,color}=f
   const actor=f.side?$("#rival").textContent.toLowerCase():"hero"
+  if(f.activation&&scenes[id])await actionScene(layer,id,"effect",$(f.side?"#rival":"#me").textContent,actor,f.elo)
   if(f.kind&&scenes[id]?.[0]===actor&&!seen.has(id)){
    seen.add(id)
    await declaration(layer,id,actor,$(f.side?"#rival":"#me").textContent)
@@ -225,11 +226,12 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
     }else if(f.title)await reveal(f)
     else if(f.attack){
      const p=f.attack.card.controller
+     if(scenes[f.id])await actionScene(layer,f.id,"attack",$(p?"#rival":"#me").textContent,p?$("#rival").textContent.toLowerCase():"hero")
      fx.strip(f.attack.target?'Atacar!':'Ataque direto!',$(p?'#rival':'#me').textContent,p,610)
      await wait(610)
      const from=spot(f.attack.card)
      if(from&&!reduced.matches)animate(from.el,[{transform:'none'},{transform:'translateY('+(p?15:-15)+'%) scale(1.15)'},{transform:'none'}],450)
-     if(f.id&&from){
+     if(f.id&&from&&!scenes[f.id]){
       const board=box($('main section'))
       fx.monsterArt(Number(f.id),{x:from.x,y:from.y+(p?1:-1)*board.h*.08},Math.min(board.h*.49,board.w*.49),p?red:blue,650)
      }

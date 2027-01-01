@@ -57,6 +57,23 @@ with sync_playwright() as api:
  show('link','.gateLink',type='SPSUMMONING',controller=1,position=1,code=73898890)
  show('elo','.chainSeal',type='CHAINING',controller=1,chain_size=2,code=10045474)
  show('damage','.pvNumber',type='DAMAGE',player=0,amount=2000)
+ p.evaluate("()=>{window.running=testFX({type:'CHAINING',controller:0,chain_size:1,code:6983839})}")
+ assert p.locator('.actionPose.effect i').text_content(timeout=4000)=='Efeito · Elo 1'
+ p.locator('.cutScene button').tap()
+ p.evaluate('running')
+ p.evaluate("""()=>{
+  const slot=document.createElement('div')
+  slot.dataset.slot='1-4-2'
+  slot.dataset.publicId='63288573'
+  document.body.prepend(slot)
+  window.running=testFX({type:'ATTACK',card:{location:4,sequence:2,controller:1},target:null})
+ }""")
+ p.wait_for_selector('.actionPose.attack',timeout=4000)
+ assert p.locator('.actionPose b').inner_text()=='Selene'
+ if os.getenv("SHOTS"):p.screenshot(path='/tmp/attack20.jpg')
+ p.locator('.cutScene button').tap()
+ p.evaluate('running')
+ p.locator('[data-public-id="63288573"]').first.evaluate("el=>el.remove()")
  assert p.locator('#myLP').inner_text()=='8000'
  show('attack','.duelistBand',type='ATTACK',card={'location':4,'sequence':2,'controller':1},target=None)
  show('win','.duelistBand',type='WIN',player=0)

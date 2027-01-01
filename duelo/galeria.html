@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Artes das cartas · Ecos do Tempo</title>
 <link rel=icon href="../cast/avatar-hero.webp">
-<link rel=stylesheet href="scenes.css?v=19">
+<link rel=stylesheet href="scenes.css?v=20">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;background:#030a1b;font:16px system-ui;color:white}
@@ -24,6 +24,7 @@ nav img{width:100%;height:100%;display:block}
 @media(min-aspect-ratio:6/5){main{grid-template-columns:1fr 1fr;width:min(94vw,1040px);gap:12px}header{grid-column:1/-1}#stage{width:min(100%,74dvh)}nav button{width:min(8vw,68px)}}
 @media(max-height:360px){main{padding:6px 0;gap:6px}nav{margin:8px 0}header{font-size:10px}}
 #stage.scene{width:min(100%,86dvh);aspect-ratio:1.08}#stage .cutPanel{width:100%;height:100%}#stage .cutLine{font-size:clamp(12px,3.9cqw,19px)}nav{gap:6px}nav button{width:min(14vw,66px)}nav .crop{width:132%;height:auto;margin:-32% 0 0 -16%}#preview{margin:3px}nav button{position:relative}nav button .crop{position:absolute;top:0;left:0}
+.actions{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.actions button{font-size:13px;padding:8px 10px;margin:0!important}#stage .actionPose .cutLine{font-size:clamp(12px,3.75cqw,19px)}.actions button[aria-pressed=true]{box-shadow:none;color:var(--glow)}
 </style>
 <body><main>
 <header>Artes de Aion <a href="../">Voltar ao jogo</a></header>
@@ -31,28 +32,33 @@ nav img{width:100%;height:100%;display:block}
 <div>
 <small></small><h1 aria-live="polite"></h1>
 <nav aria-label="Escolher monstro"></nav>
-<button id="preview">Ver cena</button><button id="back" hidden>Ver arte</button>
+<div class="actions"><button id="preview">Invocação</button><button id="effect">Efeito</button><button id="attack">Ataque</button><button id="back" hidden>Arte</button></div>
 </div></main>
 <script type=module>
-import {order,scenes,still,frames} from './scenes.js?v=19'
+import {order,scenes,still,frames,actionPanel} from './scenes.js?v=20'
 const $=s=>document.querySelector(s)
 let hero='Você'
 try{hero=JSON.parse(localStorage.aion1).name||hero}catch{}
 if(window!==parent)$('header').style.display='none'
-function show(id,step=0){
+function show(id,step=0,mode=""){
  const [actor,name,color]=scenes[id]
  const speaker=actor==='hero'?hero:actor==='kael'?'Kael':'Selene'
  $('body').style.setProperty('--glow',color)
  $('small').textContent=speaker
  $('h1').textContent=name
  const stage=$('#stage')
- stage.classList.toggle('scene',!!step)
+ stage.classList.toggle('scene',!!step||!!mode)
  const img=$('nav button[data-id="'+id+'"] img').cloneNode()
  if(img.classList.contains('crop'))img.style.cssText='display:block;width:132%;height:auto;margin:-32% 0 0 -16%'
- stage.replaceChildren(step?still(id,actor,speaker,step):img)
- $('#preview').textContent=step===0?"Ver cena":step===frames?"Rever cena":"Próximo quadro"
+ stage.replaceChildren(mode?actionPanel(id,mode,speaker,actor):step?still(id,actor,speaker,step):img)
+ $('#preview').textContent=step===0?"Invocação":step===frames?"Rever cena":"Próximo quadro"
  $('#preview').onclick=()=>show(id,step===frames?1:step+1)
- $('#back').hidden=!step
+ $('#back').hidden=!step&&!mode
+ for(const key of ["effect","attack"]){
+  const btn=$("#"+key)
+  btn.setAttribute("aria-pressed",String(mode===key))
+  btn.onclick=()=>show(id,0,key)
+ }
  $('#back').onclick=()=>show(id)
  for(const button of document.querySelectorAll('nav button'))button.setAttribute('aria-pressed',String(button.dataset.id===String(id)))
 }

@@ -20,6 +20,13 @@ with sync_playwright() as api:
    if step==4:assert p.locator(".cutArt img").get_attribute("src")==p.locator("nav img").nth(i).get_attribute("src")
    if os.getenv("SHOTS"):p.locator("#stage").screenshot(path=f"/tmp/st{i}-{step}.png")
   p.locator("#back").tap()
+  for mode in ('effect','attack'):
+   p.locator('#'+mode).tap()
+   p.wait_for_function("Array.from(document.images).every(i=>i.naturalWidth>0)")
+   assert p.locator('.actionPose .shot').get_attribute('src').endswith('-'+mode+'.webp')
+   assert p.locator('.actionPose .cutLine').evaluate('(el)=>el.scrollHeight<=el.clientHeight+1')
+   if os.getenv("SHOTS"):p.locator("#stage").screenshot(path=f"/tmp/pose{i}-{mode}.png")
+  p.locator('#back').tap()
  p.goto(base+'/duelo/')
  p.locator('#menu').tap()
  p.get_by_text('Artes das cartas').tap()
