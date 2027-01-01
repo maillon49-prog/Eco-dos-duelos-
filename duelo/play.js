@@ -1,5 +1,5 @@
 import createCore,{OcgDuelMode,OcgMessageType as M,OcgResponseType as R} from './vendor/index.js'
-import {createMotion} from './motion.js?v=13'
+import {createMotion} from './motion.js?v=14'
 const $=s=>document.querySelector(s)
 const sky=new URLSearchParams(location.search).get('rival')==='selene'
 const rival=sky?'Selene':'Kael', names=['Você',rival]
@@ -368,16 +368,37 @@ function pile(row,p,loc,label,count){
  el.title=({1:'Deck',64:'Deck Adicional',16:'Cemitério',32:'Banidas'})[loc]+' · '+count+(visible?' · '+name(face.code):'')
  el.disabled=!count||loc===1||p&&loc===64
 }
-function render(){
+function monster(row,c,p,i){
+ const el=tile(row,c,p,4,i)
+ if(c&&!(c.position&10)){
+  const stat=document.createElement('small')
+  stat.textContent=c.attack+'/'+(cards[c.code]?.type&0x4000000?'L':c.defense)
+  el.append(stat)
+ }
+ return el
+}
+function render(frames=[]){
  resetPanels()
  const f=lib.duelQueryField(h)
  $('#turn').textContent=turn?'T'+turn+' · '+names[actor]:'Duelo'
- $('#myLP').textContent=f.players[0].lp
- $('#theirLP').textContent=f.players[1].lp
  for(const p of [0,1]){
   const side=$(p?'#enemy':'#player'),q=f.players[p]
-  const meter=$(p?'#theirLP':'#myLP').parentElement
-  meter.style.setProperty('--life',Math.min(100,Math.max(0,q.lp/80))+'%')
+  // The wire format is uint32, but damage can leave a negative signed balance.
+  const life=Math.max(0,q.lp|0)
+  const value=$(p?'#theirLP':'#myLP')
+  const changes=frames.filter(f=>f.life&&f.p===p)
+  if(changes.length){
+   let previous=Number(value.textContent)
+   for(const event of changes){
+    event.before=previous
+    event.end=event===changes.at(-1)?life:Math.max(0,previous+event.delta)
+    previous=event.end
+   }
+  }else{
+   value.textContent=life
+   value.parentElement.style.setProperty('--life',Math.min(100,life/80)+'%')
+  }
+  const meter=value.parentElement
   meter.classList.toggle('current',p===actor)
   side.replaceChildren()
   const monsters=query(p,4),spells=query(p,8)
@@ -388,17 +409,17 @@ function render(){
    row.append(extra)
    if(magic)pile(extra,p,64,'Extra',q.extra_size)
    else{
-    tile(extra,spells[5],p,8,5)
-    pile(extra,p,32,'Ban.',query(p,32).length)
+    const field=tile(extra,spells[5],p,8,5)
+    field.classList.add('fieldSpell')
+    if(!spells[5])field.setAttribute('aria-label','Zona de Campo')
+    const banned=document.createElement('div')
+    banned.className='outpile'
+    side.append(banned)
+    pile(banned,p,32,'Ban.',query(p,32).length)
    }
    for(let i=0;i<5;i++){
-    const c=(magic?spells:monsters)[i],hidden=c?.position&10
-    const el=tile(row,c,p,magic?8:4,i)
-    if(c&&!magic&&!hidden){
-     const stat=document.createElement('small')
-     stat.textContent=c.attack+'/'+(cards[c.code]?.type&0x4000000?'L':c.defense)
-     el.append(stat)
-    }
+    if(magic)tile(row,spells[i],p,8,i)
+    else monster(row,monsters[i],p,i)
    }
    const end=document.createElement('div')
    row.append(end)
@@ -416,11 +437,15 @@ function render(){
  const bar=$('#phases')
  bar.replaceChildren()
  const mine=query(0,4),theirs=query(1,4)
+ // Each physical zone is 5 for one duelist and 6 for the other.
+ const shared=$('#shared')
+ shared.replaceChildren()
+ for(const i of [5,6]){
+  const other=theirs[11-i]
+  const el=monster(shared,mine[i]||other,other?1:0,other?11-i:i)
+  if(!mine[i]&&!other)el.setAttribute('aria-label','Zona de Monstro Extra '+(i===5?'esquerda':'direita'))
+ }
  for(const [n,text] of ['Com','Apo','P1','Bat','P2','Fim'].entries()){
-  if(n===1||n===5){
-   const i=n===1?5:6
-   tile(bar,mine[i]||theirs[11-i],mine[i]?0:1,4,mine[i]?i:11-i)
-  }
   const item=document.createElement('b')
   item.title=['Fase de Compra','Fase de Apoio','Fase Principal 1','Fase de Batalha','Fase Principal 2','Fase Final'][n]
   item.setAttribute('aria-label',item.title)
@@ -743,7 +768,7 @@ async function advance(){
    motion.collect(frames,m,log.at(-1))
   }
   if(frames.length){
-   render()
+   render(frames)
    await motion.play(frames)
   }
   const win=messages.find(m=>m.type===M.WIN)

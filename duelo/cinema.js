@@ -132,7 +132,7 @@ export function cinema({piece,box,animate,burst,wait,src,name,reduced,info}){
   sweep(badge,ms,dir)
  }
  async function life(f){
-  const meter=$(f.p?'#theirLP':'#myLP'),end=Number(meter.textContent)
+  const meter=$(f.p?'#theirLP':'#myLP'),end=f.end??Number(meter.textContent)
   const b=board(),color=f.delta>0?'#7effc4':ruby,ms=760
   const number=piece('pvNumber',b,color)
   number.textContent=(f.delta>0?'+':'−')+Math.abs(f.delta)+' PV'
@@ -141,15 +141,19 @@ export function cinema({piece,box,animate,burst,wait,src,name,reduced,info}){
    const start=performance.now()
    let frame
    function roll(now){
-    const t=Math.min(1,(now-start)/580)
-    const current=Math.round(end-f.delta*(1-t)**2)
+    const t=Math.max(0,Math.min(1,(now-start)/580))
+    const current=Math.round(end+(f.before-end)*(1-t)**2)
     meter.textContent=current
     meter.parentElement.style.setProperty('--life',Math.max(0,Math.min(current/80,100))+'%')
     if(t<1)frame=requestAnimationFrame(roll)
    }
    frame=requestAnimationFrame(roll)
    try{await wait(ms)}finally{cancelAnimationFrame(frame);roll(start+600)}
-  }else await wait(ms)
+  }else{
+   meter.textContent=end
+   meter.parentElement.style.setProperty('--life',Math.min(end/80,100)+'%')
+   await wait(ms)
+  }
  }
  function lock(spot,color,ms){
   if(!spot)return

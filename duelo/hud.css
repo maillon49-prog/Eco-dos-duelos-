@@ -13,8 +13,8 @@ section:before{inset:0;margin:auto;height:142%;aspect-ratio:1;border-radius:50%;
 dialog::backdrop{background:#01091992;backdrop-filter:blur(2px)}
 /* Side zones keep the same footprint as a monster or spell. */
 .row>div{min-height:0;position:relative}
-.row .pile{height:100%;width:100%;position:relative;display:grid;place-items:center;background:none;border:none;padding:0;font:700 clamp(10px,2.35dvh,16px)/1.2 system-ui}
-.row .slot+.pile{height:46%}
+.row .pile,.outpile .pile{height:100%;width:100%;position:relative;display:grid;place-items:center;background:none;border:none;padding:0;font:700 clamp(10px,2.35dvh,16px)/1.2 system-ui}
+
 .stack{height:91%;max-width:83%;aspect-ratio:.686;background:#04112b30 center/100% 100% no-repeat;border:1px solid #b9d6ef66;border-radius:3%}
 .stack.single,.stack.many{border-color:#ffd899;box-shadow:0 2px 3px #020a17}
 .stack.many{transform:translateY(-3%);box-shadow:1px 1px #fff1ca,2px 2px #101222,3px 3px #f4daa5,4px 4px #1d1128,5px 6px 6px #050619ab}
@@ -30,7 +30,7 @@ dialog::backdrop{background:#01091992;backdrop-filter:blur(2px)}
 .motionLabel small{display:block;font-size:.76em;color:#ffebad}
 .shard{width:6px;height:15px;background:white;box-shadow:0 0 9px 2px var(--aura);clip-path:polygon(50% 0,100% 100%,0 80%)}
 @media(orientation:portrait){
- .row .pile{font-size:clamp(9px,2.75vw,14px)}
+ .row .pile,.outpile .pile{font-size:clamp(9px,2.75vw,14px)}
  .pile span{padding:2px}
  #hand{gap:.5em}
  #hand .slot{max-width:17.5vw;height:auto;max-height:98%}
@@ -46,3 +46,23 @@ header #fieldPick:after{display:none}
 .slot.fieldTarget.marked{border-color:#ffe470;box-shadow:0 0 10px #ffb814}
 .slot.fieldTarget.marked:after{content:'✓';background:#ffe290;color:#14253b;border-radius:50%;padding:0 .26em;text-shadow:none}
 @media(orientation:portrait){#fieldPick button{font-size:.9em;min-height:34px}}
+/* Five aligned columns between the two side rails. */
+#shared{position:absolute;inset:40.6% 0 auto;height:18.8%;pointer-events:none}
+#shared .slot{pointer-events:auto;border-color:#ffde90;background-color:#111a33a8}
+#shared .slot:first-child{grid-column:3}
+#shared .slot:last-child{grid-column:5}
+#shared .slot:disabled:empty:before,.fieldSpell:disabled:empty:before{content:'EX';font-size:.85em;font-weight:800;color:#ffe09c;opacity:.74;letter-spacing:.08em}
+.fieldSpell:disabled:empty:before{content:'Campo';font-size:clamp(9px,2.45vw,14px);color:#b3deed}
+.outpile{position:absolute;height:48.205%;width:13.02857%;display:grid;place-items:stretch;min-height:0;grid-template-rows:minmax(0,1fr)}
+#player .outpile{right:2%;bottom:102.82%}
+#enemy .outpile{left:2%;top:102.82%}
+.outpile .stack{background-color:#261a3d65;border-color:#d1a8ff91}
+.row .slot small{bottom:0;max-width:115%;font-size:clamp(8px,2.2vmin,14px);padding:0 1px}
+.row .slot{min-width:0}
+.row .slot img,.row .slot.back:before{max-width:100%}
+.row .slot.def img,.row .slot.def.back:before{height:min(100%,12vw)}
+#phases{font-size:clamp(11px,2.6dvh,16px)}
+#phases button{line-height:1}
+#phases b{padding:0 .36em}
+#phases .advance{border-radius:4px}
+@media(orientation:landscape){.row .slot.def img,.row .slot.def.back:before{height:min(100%,8vw)}}

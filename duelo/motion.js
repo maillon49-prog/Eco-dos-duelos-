@@ -1,4 +1,4 @@
-import {cinema} from './cinema.js?v=13'
+import {cinema} from './cinema.js?v=14'
 // Capture old coordinates while the core has advanced but the board still shows the last state.
 export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
  const $=s=>document.querySelector(s)
@@ -84,7 +84,7 @@ export function createMotion({M,src,name,slot,effects,attackFX,flash,info}){
   case M.ATTACK:list.push({attack:m,id:slot(m.card)?.dataset.publicId});break
   case M.POS_CHANGE:list.push({flight:true,start:spot(m),from:{...m,position:m.prev_position},to:m,id:m.code});break
   case M.SHUFFLE_DECK:list.push({shuffle:{controller:m.player,location:1}});break
-  case M.DAMAGE:case M.RECOVER:case M.PAY_LPCOST:list.push({life:true,p:m.player,delta:m.amount*(m.type===M.RECOVER?1:-1)});break
+  case M.DAMAGE:case M.RECOVER:case M.PAY_LPCOST:list.push({life:true,p:m.player,before:Number($(m.player?'#theirLP':'#myLP').textContent),delta:m.amount*(m.type===M.RECOVER?1:-1)});break
   }
  }
  function piece(kind,point,color,url){
